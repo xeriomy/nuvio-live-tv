@@ -1,6 +1,6 @@
 # Nuvio Live TV Playlist (v2.1)
 
-A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: 62 channels, all re-probed live from this network on 2026-12-27 (62/62 OK — see `verification-v2.md`). v2 adds an **EPG guide** (36/62 channels) and **channel logos** (59/62), and is hosted on GitHub Pages so the same URLs work for phone and TV apps. Six channels that failed three consecutive live probes on 2026-12-27 were dropped (no replacements) — see `verification-v2.md`.
+A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: 62 channels, all re-probed live from this network on 2026-12-27 (62/62 OK — see `verification-v2.md`). v2 adds an **EPG guide** (34/62 channels in the latest refresh) and **channel logos** (59/62), and is hosted on GitHub Pages so the same URLs work for phone and TV apps. Six channels that failed three consecutive live probes on 2026-12-27 were dropped (no replacements) — see `verification-v2.md`.
 
 ## Stable URLs (phone + TV)
 
@@ -77,7 +77,8 @@ Full per-channel test results (resolution, fps, bitrate, segments): see `verific
 
 `guide.xml.gz` is a slim XMLTV subset built from the [Broadcast Atlas](https://broadcastatlas.com/guide.xml.gz) guide (iptv-org CC0 channel data) by `tools/build_guide.py`:
 
-- **Coverage: 36/62 channels (937 programmes in the 2026-12-27 refresh).** For matched channels the playlist `tvg-id` *is* the guide ID (e.g. `DW.de@English`), so matching is exact.
+- **Coverage: 34/62 channels (1129 programmes in the latest 2026-12-27 refresh, commit `d79c18b`).** For matched channels the playlist `tvg-id` *is* the guide ID (e.g. `France24.fr@English`), so matching is exact.
+- DW English and NHK World-Japan had guide data earlier on 2026-12-27 but the upstream Broadcast Atlas guide no longer lists them (as of the 18:20 UTC refresh), so they currently have no EPG.
 - The other 26 channels keep their legacy slug `tvg-id`s and simply have no guide entries — they still play normally. Most are Turkish channels Broadcast Atlas does not carry (TRT 1, TRT Çocuk, TRT Müzik, Avaz, Arabi, Kurdî, TRT World, NTV, Habertürk, Kanal D, Kanal 7, Star TV, Show TV, CNA Originals, …). Full unmatched list: `verification-v2.md`.
 - **Never matched:** the Romanian `KanalD.ro@SD` is hard-excluded — it is not our Turkish Kanal D.
 - A daily GitHub Actions workflow re-downloads the upstream guide, rebuilds the subset, and commits **only** `guide.xml.gz` changes. See below.
@@ -98,7 +99,7 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 
 1. Runs the unit tests, then live-probes all 62 streams (`tools/verify_playlist.py --json report.json`).
 2. Downloads a fresh Broadcast Atlas guide, rebuilds the EPG subset (`tools/build_guide.py`), validates it (`--guide`), and **commits only `guide.xml.gz`** when it changes.
-3. If streams fail or the guide build fails, it opens/updates a single tracking issue ("Daily check failures — stream / EPG") via `tools/report_issue.py`; a later all-green run comments and closes it. The first run (2026-12-27, [run 52061964200](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200)) was green and committed a refreshed guide; its US runner saw 7 region-scoped failures (issue #1), 6 of which were then dropped after failing 3× locally while Kanal 7 passes locally and was kept.
+3. If streams fail or the guide build fails, it opens/updates a single tracking issue ("Daily check failures — stream / EPG") via `tools/report_issue.py`; a later all-green run comments and closes it. Runs on 2026-12-27 ([run 52061964200](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200) and [run 52151510267](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52151510267)) were green and committed refreshed guides; their US runner saw region-scoped failures (issue #1). The first run's failures led to 6 channels being dropped after failing 3× locally; the second run's only runner failures (TRT Çocuk 403, Kanal 7 segments) both pass locally and were kept.
 
 **It never auto-swaps stream URLs and never deletes channels.** CI runners run from a different network/region than you, and several feeds are territory-scoped — a runner failure is a signal to re-verify locally, not proof a channel is dead. Stream URL changes are always a human decision.
 
@@ -106,7 +107,7 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 
 - **A channel is dead:** streams rotate. Re-run the verifier (below) to see which entry fails, then try the alternate feed documented for that channel in the v1 research notes, or drop/replace the entry manually.
 - **403 / "not available in your region":** several feeds are territory-scoped FAST/CDN streams (Amagi/Wurl/CloudFront) that worked from Türkiye at build time but may be blocked elsewhere. Show TV is the one to watch: v2 re-fetched its official live page and the embedded URL is unchanged and still accepted (see `verification-v2.md`) — if it dies, re-fetch `https://www.showtv.com.tr/canli-yayin`.
-- **No guide for a channel:** expected for the 26 unmatched channels above; they play without programme info.
+- **No guide for a channel:** expected for the 28 channels without guide entries above (26 unmatched + DW English + NHK World-Japan); they play without programme info.
 - **Kanal 7 / Daion feeds:** the master URL is static, but variant/segment URIs carry per-request tokens the CDN generates itself — that is normal and needs no action.
 - **Nuvio shows fewer channels than 62:** check for duplicate URLs (the file has none) or an old cached copy of the playlist; re-import the current `nuvio-live.m3u8` from the URL above.
 
