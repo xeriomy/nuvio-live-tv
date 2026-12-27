@@ -109,7 +109,7 @@ CHANNELS = [
     ('Kanal D', 'kanal-d', 'Türkiye',
      'https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3', None),
     ('Kanal 7', 'kanal-7', 'Türkiye',
-     'https://kanal7.daioncdn.net/kanal7/kanal7.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3', None),
+     'https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3', None),
     ('TV8', 'tv8', 'Türkiye',
      'https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3', None),
     ('Star TV', 'star-tv', 'Türkiye',

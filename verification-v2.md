@@ -44,6 +44,14 @@ Fresh re-probe contradicting the drops (2026-12-27T18:26:20Z–18:27:05Z, this d
 - **Kanal 7** also failed on the GitHub Actions US runner (`0/3 segments`) but passed locally first-try on 2026-12-27 (1920×1080, 2.20 Mbps, 3/3 segments) — kept; runner failure is treated as region/CDN difference, not channel death.
 - No URLs were changed or replaced in this pass. All other 62 URLs are unchanged from v1/v2 and were re-probed live today. The drop probe and the restore probe disagree for all six channels, so the earlier 3× failures are treated as transient (CDN/egress) rather than channel death, and the user-approved 68-channel lineup is restored unchanged.
 
+## Kanal 7 — pinned to 1080p rendition (2026-12-27)
+
+- Official site (`https://www.kanal7.com/canli-yayin`) embeds the same master URL the playlist shipped, so the softness on Nuvio was not a lower-quality source: Nuvio ABR could downscale the master ladder to 720p/480p.
+- Replaced the master URL with the direct 1080p media playlist from the same Daion CDN/app id:
+  `https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3`
+- Re-probed locally on 2026-12-27T20:51:41Z with `verify_playlist.probe_stream`: HTTP 200, media playlist (single rendition), segments 3/3, no DRM (`#EXT-X-KEY` absent), header-free from TR. `ffprobe` on the live playlist measured **1920×1080 @ 25 fps** (matching the previous owner's 2.2 Mbps measurement). `tvg-id` stays `kanal-7`; no other channel changed (68 total).
+- Trade-off: a single-rendition media playlist cannot adapt to slow connections, but it guarantees the 1080p stream instead of Nuvio's ABR picking 720p/480p.
+
 ## Fragile-feed outcomes (checked 2026-12-24, all still passing 2026-12-27)
 
 ### Show TV — kept, no change needed
