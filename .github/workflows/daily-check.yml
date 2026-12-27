@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run verifier unit tests
-        run: python3 -m unittest tools.test_verify_playlist tools.test_build_guide -v
+        run: python3 -m unittest tools.test_verify_playlist tools.test_build_guide tools.test_build_extra_guide -v
 
       - name: Live-probe playlist streams
         id: probe
@@ -45,12 +45,21 @@ jobs:
         shell: bash
         run: |
           set +e
-          curl --fail --location --retry 3 --retry-delay 5 \
-            https://broadcastatlas.com/guide.xml.gz \
-            --output upstream-guide.xml.gz \
-          && python3 tools/build_guide.py upstream-guide.xml.gz \
-               --playlist nuvio-live.m3u8 \
-               --output guide.xml.gz.new > guide-build.log 2>&1
+          {
+            curl --fail --location --retry 3 --retry-delay 5 \
+              https://broadcastatlas.com/guide.xml.gz \
+              --output upstream-guide.xml.gz \
+            && python3 tools/build_guide.py upstream-guide.xml.gz \
+                 --playlist nuvio-live.m3u8 \
+                 --output base-guide.xml.gz \
+            && python3 tools/build_extra_guide.py \
+                 --playlist nuvio-live.m3u8 \
+                 --output extra-guide.xml.gz \
+            && python3 tools/merge_guide.py base-guide.xml.gz extra-guide.xml.gz \
+                 --playlist nuvio-live.m3u8 \
+                 --previous guide.xml.gz \
+                 --output guide.xml.gz.new
+          } > guide-build.log 2>&1
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           cat guide-build.log
@@ -96,5 +105,6 @@ jobs:
             --guide-build-log guide-build.log \
             --guide-log guide-verify.log \
             --probe-exit "${{ steps.probe.outputs.exit_code }}" \
+            --guide-build-exit "${{ steps.guide_build.outputs.exit_code }}" \
             --guide-exit "${{ steps.guide_verify.outputs.exit_code }}" \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

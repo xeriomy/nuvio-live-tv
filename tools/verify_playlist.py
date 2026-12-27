@@ -425,6 +425,19 @@ GUIDE_MIN_GZ_BYTES = 200
 GUIDE_MAX_GZ_BYTES = 5_000_000
 GUIDE_MIN_RAW_BYTES = 200
 GUIDE_MAX_RAW_BYTES = 50_000_000
+XMLTV_TIME_RE = re.compile(r'^(\d{14}) ([+-])(\d{2})(\d{2})$')
+
+
+def parse_xmltv_time(value):
+    """Parse XMLTV 'YYYYMMDDHHMMSS +HHMM' into an aware datetime."""
+    m = XMLTV_TIME_RE.match(str(value or '').strip())
+    if not m:
+        raise ValueError(f"bad XMLTV time {value!r}")
+    dt = datetime.datetime.strptime(m.group(1), '%Y%m%d%H%M%S')
+    sign = 1 if m.group(2) == '+' else -1
+    tz = datetime.timezone(sign * datetime.timedelta(
+        hours=int(m.group(3)), minutes=int(m.group(4))))
+    return dt.replace(tzinfo=tz)
 
 
 def playlist_tvg_ids(path):
@@ -527,6 +540,7 @@ def validate_guide(guide_path, playlist_path):
         errors.append(f"guide channel id(s) not present as playlist tvg-id: {not_in_playlist}")
 
     unknown = {}
+    bad_times = {}
     for p in programmes:
         ch = p.get('channel')
         if not ch:
@@ -534,9 +548,19 @@ def validate_guide(guide_path, playlist_path):
             continue
         if ch not in seen:
             unknown[ch] = unknown.get(ch, 0) + 1
+        try:
+            start = parse_xmltv_time(p.get('start'))
+            stop = parse_xmltv_time(p.get('stop'))
+            if stop <= start:
+                bad_times[ch] = bad_times.get(ch, 0) + 1
+        except ValueError:
+            bad_times[ch] = bad_times.get(ch, 0) + 1
     if unknown:
         sample = ', '.join(f"{k} ({v})" for k, v in sorted(unknown.items())[:10])
         errors.append(f"programme(s) reference unknown guide channel(s): {sample}")
+    if bad_times:
+        sample = ', '.join(f"{k} ({v})" for k, v in sorted(bad_times.items())[:10])
+        errors.append(f"programme(s) with invalid/misordered XMLTV start/stop time: {sample}")
 
     return errors, info
 

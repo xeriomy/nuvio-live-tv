@@ -46,6 +46,7 @@ def main(argv=None):
     ap.add_argument('--guide-log', default='guide-verify.log')
     ap.add_argument('--guide-build-log', default='guide-build.log')
     ap.add_argument('--probe-exit', default='1')
+    ap.add_argument('--guide-build-exit', default='')
     ap.add_argument('--guide-exit', default='1')
     ap.add_argument('--run-url', default='')
     ap.add_argument('--dry-run', action='store_true', help='print the body, do not call gh')
@@ -72,7 +73,9 @@ def main(argv=None):
     grammar_errors = (report or {}).get('grammar_errors') or []
 
     probe_exit = str(args.probe_exit).strip()
-    guide_ok = str(args.guide_exit).strip() in ('0', 'success', '')
+    guide_build_exit = str(args.guide_build_exit).strip()
+    guide_ok = (str(args.guide_exit).strip() == '0'
+                and guide_build_exit in ('', '0', 'success'))
     # An empty probe exit means the step never reported; treat as failure.
     probe_ok = probe_exit == '0' and not report_missing and not grammar_errors and not failures
 
@@ -100,7 +103,7 @@ def main(argv=None):
             lines.append(f"Recovered on retry (transient): {names}")
     lines.append('')
     if guide_ok:
-        lines.append('**EPG refresh:** OK (fresh Broadcast Atlas guide built and validated).')
+        lines.append('**EPG refresh:** OK (fresh EPG guide built and validated).')
     else:
         lines.append('**EPG refresh:** FAILED (existing guide.xml.gz left untouched).')
         build_tail = _tail(args.guide_build_log)

@@ -251,6 +251,25 @@ class TestValidateGuide(unittest.TestCase):
         finally:
             self.cleanup(d)
 
+    def test_bad_xmltv_time_fails(self):
+        bad = GUIDE_XML.replace(b'start="20261224200000 +0000"', b'start="2026-12-24 20:00"')
+        d, g, p = self.make_files(xml_bytes=bad)
+        try:
+            errs, _info = vp.validate_guide(g, p)
+            self.assertTrue(any('invalid/misordered XMLTV' in e for e in errs), errs)
+        finally:
+            self.cleanup(d)
+
+    def test_stop_before_start_fails(self):
+        bad = GUIDE_XML.replace(b'stop="20261224210000 +0000"',
+                                b'stop="20261224190000 +0000"', 1)
+        d, g, p = self.make_files(xml_bytes=bad)
+        try:
+            errs, _info = vp.validate_guide(g, p)
+            self.assertTrue(any('invalid/misordered XMLTV' in e for e in errs), errs)
+        finally:
+            self.cleanup(d)
+
     def test_corrupt_gzip_fails(self):
         d, g, p = self.make_files()
         try:
