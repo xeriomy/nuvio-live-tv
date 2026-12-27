@@ -1,6 +1,8 @@
 # Verification v2 — nuvio-live.m3u8
 
-> **v2.1 update (2026-12-27):** six channels that failed three consecutive live probes were dropped (see "Dropped channels"). The playlist now ships **62 channels**; all 62 passed a fresh full live probe on 2026-12-27 (62/62 OK, exit 0). The original 2026-12-24 v2 result was 68/68 OK. The daily workflow's latest Broadcast Atlas refresh (commit `d79c18b`, 18:20 UTC) now covers **34/62** channels: upstream no longer lists DW English or NHK World-Japan, so those two lost their guide entries.
+> **v2.1 update (2026-12-27):** six channels that failed three consecutive live probes were dropped (see "Dropped channels"). The playlist briefly shipped **62 channels**; all 62 passed a fresh full live probe on 2026-12-27 (62/62 OK, exit 0). The original 2026-12-24 v2 result was 68/68 OK. The daily workflow's latest Broadcast Atlas refresh (commit `d79c18b`, 18:20 UTC) covers **34/68** channels: upstream no longer lists DW English or NHK World-Japan, so those two lost their guide entries.
+>
+> **Correction (2026-12-27, later same day): the drops in commit `e0eaf49` are reverted.** Dropping channels was never user-approved (approval covered EPG/logos/GitHub publishing), and a fresh 3-try re-probe from this device at 18:26:20Z–18:27:05Z contradicts the drop probe: TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel and TV8 passed first-try (HTTP 200, valid ladders, 3/3 segments) and Al Jazeera Documentary passed on try 2 (try 1 was HTTP 200 with only 2/3 segments). All six are restored; the playlist ships **68 channels** again. The 62-channel probe below is kept as the historical record of that run. See the restored-channel table under "Dropped channels" for per-try results.
 
 ## Final live probe (2026-12-27, v2.1)
 
@@ -8,28 +10,39 @@
 - **Method:** `python3 tools/verify_playlist.py nuvio-live.m3u8 --json v2-probe-1227.json` — stdlib verifier: grammar check against both Enhanced fork parsers (allows `#EXTM3U url-tvg="…"` and HTTPS `tvg-logo`), then per-channel live probe (HTTP 200 master/media, max variant by BANDWIDTH then RESOLUTION, last 3 segments HTTP 200, `#EXT-X-KEY` scan; `METHOD=NONE` accepted, any real key = fail). One automatic retry is allowed for transient connection resets / partial-segment fetches only.
 - **Grammar:** OK
 - **Result:** **62/62 channels OK, exit code 0.**
-- **Guide:** `python3 tools/verify_playlist.py nuvio-live.m3u8 --offline --guide guide.xml.gz` → OK (34 channels, 1129 programmes, 56634 bytes gz / 329052 bytes xml; 34 guide ids match playlist tvg-ids of 62 channels).
-- **Logos:** 59/62 channels ship a live-verified `tvg-logo` (see "Logos" below).
+- **Guide:** `python3 tools/verify_playlist.py nuvio-live.m3u8 --offline --guide guide.xml.gz` → OK (34 channels, 1129 programmes, 56634 bytes gz / 329052 bytes xml; after the restore, 34 guide ids match playlist tvg-ids of 68 channels — the six restored channels use legacy slug tvg-ids and have no guide entries).
+- **Logos:** 65/68 channels ship a live-verified `tvg-logo` (see "Logos" below).
 
 ### Earlier v2 run (2026-12-24)
 
 - 2026-12-24T20:57:05Z–21:01:29Z: **68/68 channels OK, exit 0** (same verifier, same 68 URLs as v1 re-probed live). An earlier run at 20:49Z had one transient Sky News `Connection reset by peer`; three immediate re-probes passed (1080p30, 5.25 Mbps, 3/3 segments) and the final run passed first-try, so no URL change was made. The 2026-12-24 guide subset had 36 channels / 1422 programmes. Workflow refreshes on 2026-12-27: commit `09764d5` (36 channels / 937 programmes), then commit `d79c18b` (34 channels / 1129 programmes — upstream dropped DW English and NHK World-Japan).
 
-## Dropped channels (2026-12-27, v2.1)
+## Dropped channels (2026-12-27, v2.1) — REVERTED same day
 
-Six channels failed **three consecutive live probes each** from the local TR egress (2026-12-27T05:22:55Z–05:24:30Z, 4 s apart; raw results in `/data/data/com.termux/files/usr/tmp/opencode/v2/reprobe-3x.json`) and were **dropped with no replacement** (no silent swaps). They were also among the 7 runner-side failures reported by the workflow on 2026-12-27.
+Six channels failed **three consecutive live probes each** from the local TR egress (2026-12-27T05:22:55Z–05:24:30Z, 4 s apart; raw results in `/data/data/com.termux/files/usr/tmp/opencode/v2/reprobe-3x.json`) and were **dropped with no replacement** (no silent swaps) in commit `e0eaf49`. They were also among the 7 runner-side failures reported by the workflow on 2026-12-27. **Those drops are reverted:** a lineup change was never user-approved, and the fresh re-probe below (same device, 2026-12-27T18:26:20Z–18:27:05Z, `tools/verify_playlist.py` `probe_stream`, up to 3 tries each, 4 s apart; raw results in `/data/data/com.termux/files/usr/tmp/opencode/restore6-probe.json`) passed all six.
 
 | Channel | Group | Master | Max variant | Segments (3 tries) | Error | Action |
 |---|---|---|---|---|---|---|
-| TRT 2 | Türkiye | HTTP 403 | — | 0/3 every try | `HTTP 403 on https://tv-trt2.medya.trt.com.tr/master.m3u8` | Dropped after 3 failures |
-| TRT Spor | Türkiye | HTTP 200 | 2560×1440 @ 10.49 Mbps | 0/3 every try | `only 0/3 segments returned HTTP 200` | Dropped after 3 failures |
-| TRT Spor Yıldız | Türkiye | HTTP 200 | 2560×1440 @ 10.49 Mbps | 0/3 every try | `only 0/3 segments returned HTTP 200` | Dropped after 3 failures |
-| TRT Belgesel | Türkiye | HTTP 403 | — | 0/3 every try | `HTTP 403 on https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8` | Dropped after 3 failures |
-| TV8 | Türkiye | HTTP 200 | 1920×1080 @ 2.20 Mbps | 0/3 every try | `only 0/3 segments returned HTTP 200` | Dropped after 3 failures |
-| Al Jazeera Documentary | Documentaries | HTTP 403 | — | 0/3 every try | `HTTP 403 on https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8` | Dropped after 3 failures |
+| TRT 2 | Türkiye | HTTP 403 | — | 0/3 every try | `HTTP 403 on https://tv-trt2.medya.trt.com.tr/master.m3u8` | Dropped after 3 failures; restored same day (below) |
+| TRT Spor | Türkiye | HTTP 200 | 2560×1440 @ 10.49 Mbps | 0/3 every try | `only 0/3 segments returned HTTP 200` | Dropped after 3 failures; restored same day (below) |
+| TRT Spor Yıldız | Türkiye | HTTP 200 | 2560×1440 @ 10.49 Mbps | 0/3 every try | `only 0/3 segments returned HTTP 200` | Dropped after 3 failures; restored same day (below) |
+| TRT Belgesel | Türkiye | HTTP 403 | — | 0/3 every try | `HTTP 403 on https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8` | Dropped after 3 failures; restored same day (below) |
+| TV8 | Türkiye | HTTP 200 | 1920×1080 @ 2.20 Mbps | 0/3 every try | `only 0/3 segments returned HTTP 200` | Dropped after 3 failures; restored same day (below) |
+| Al Jazeera Documentary | Documentaries | HTTP 403 | — | 0/3 every try | `HTTP 403 on https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8` | Dropped after 3 failures; restored same day (below) |
+
+Fresh re-probe contradicting the drops (2026-12-27T18:26:20Z–18:27:05Z, this device; up to 3 tries, 4 s apart):
+
+| Channel | Result | Master | Max variant | Segments | Tested at (UTC) |
+|---|---|---|---|---|---|
+| TRT 2 | OK, try 1 | HTTP 200 | 2560×1440 @ 25 fps, 11.55 Mbps | 3/3 | 18:26:20Z |
+| TRT Spor | OK, try 1 | HTTP 200 | 2560×1440 @ 25 fps, 10.49 Mbps | 3/3 | 18:26:28Z |
+| TRT Spor Yıldız | OK, try 1 | HTTP 200 | 2560×1440 @ 25 fps, 10.49 Mbps | 3/3 | 18:26:29Z |
+| TRT Belgesel | OK, try 1 | HTTP 200 | 2560×1440 @ 25 fps, 11.55 Mbps | 3/3 | 18:26:31Z |
+| TV8 | OK, try 1 | HTTP 200 | 1920×1080, 2.20 Mbps | 3/3 | 18:26:33Z |
+| Al Jazeera Documentary | OK, try 2 (try 1: HTTP 200, `only 2/3 segments returned HTTP 200`) | HTTP 200 | 1920×1080 @ 25 fps, 6.13 Mbps | 3/3 | try 1 18:26:34Z, try 2 18:27:05Z |
 
 - **Kanal 7** also failed on the GitHub Actions US runner (`0/3 segments`) but passed locally first-try on 2026-12-27 (1920×1080, 2.20 Mbps, 3/3 segments) — kept; runner failure is treated as region/CDN difference, not channel death.
-- No URLs were changed or replaced in this pass. All other 62 URLs are unchanged from v1/v2 and were re-probed live today.
+- No URLs were changed or replaced in this pass. All other 62 URLs are unchanged from v1/v2 and were re-probed live today. The drop probe and the restore probe disagree for all six channels, so the earlier 3× failures are treated as transient (CDN/egress) rather than channel death, and the user-approved 68-channel lineup is restored unchanged.
 
 ## Fragile-feed outcomes (checked 2026-12-24, all still passing 2026-12-27)
 
@@ -51,27 +64,27 @@ Six channels failed **three consecutive live probes each** from the local TR egr
 
 - Upstream: Broadcast Atlas `https://broadcastatlas.com/guide.xml.gz` (iptv-org CC0 channel data). At the 2026-12-24 build the upstream had 717 channels / 27679 programmes; the daily workflow re-downloaded a fresh guide on 2026-12-27 and committed only the rebuilt subset (`09764d5`).
 - Subset built by `tools/build_guide.py` (stdlib): match by playlist `tvg-id` first, then exact display-name (named `*.ca@SD` ids preferred over UUID duplicates). Romanian `KanalD.ro@SD` is hard-excluded from ever matching our Turkish Kanal D.
-- **Coverage: 34/62 channels, 1129 programmes** (guide.xml.gz 56634 bytes gz / 329052 bytes xml, commit `d79c18b`, 2026-12-27 18:20 UTC refresh). The 34 use the guide ID as `tvg-id` in the playlist (so Nuvio can match guide ↔ channel): France 24 English, Al Jazeera English, CNA, ABC News Australia, ABC News Live, CBS News 24/7, NBC News NOW, Sky News, Euronews English, LiveNOW from FOX, Scripps News, Bloomberg TV, Bloomberg TV+, FOX Weather, Court TV, Cheddar News, TRT Haber, Bloomberg Originals, Documentary+, WaterBear, Stingray Classica, DJAZZ, Hit List, Nothin' But 90s, Soul Storm, Today's K-Pop, Naturescape, WildEarth, InWonder, Wonder, Antiques Road Trip, Antiques Roadshow UK, Red Bull TV, Outside TV.
+- **Coverage: 34/68 channels, 1129 programmes** (guide.xml.gz 56634 bytes gz / 329052 bytes xml, commit `d79c18b`, 2026-12-27 18:20 UTC refresh; unchanged by the restore — the six restored channels have no guide entries). The 34 use the guide ID as `tvg-id` in the playlist (so Nuvio can match guide ↔ channel): France 24 English, Al Jazeera English, CNA, ABC News Australia, ABC News Live, CBS News 24/7, NBC News NOW, Sky News, Euronews English, LiveNOW from FOX, Scripps News, Bloomberg TV, Bloomberg TV+, FOX Weather, Court TV, Cheddar News, TRT Haber, Bloomberg Originals, Documentary+, WaterBear, Stingray Classica, DJAZZ, Hit List, Nothin' But 90s, Soul Storm, Today's K-Pop, Naturescape, WildEarth, InWonder, Wonder, Antiques Road Trip, Antiques Roadshow UK, Red Bull TV, Outside TV.
 - **Lost from upstream on 2026-12-27:** DW English (`DW.de@English`) and NHK World-Japan (`NHKWorldJapan.jp@SD`) are still in the playlist with their guide-style `tvg-id`s, but the refreshed Broadcast Atlas guide (816 channels; only `DW.de@Espanol` and `NHKWorldPremium.jp@SD` remain for those broadcasters) no longer contains their channels/programmes, so they currently have no EPG. Earlier 2026-12-24/05:20Z builds matched them (36 channels).
-- **Unmatched (26 by legacy slug, plus the 2 upstream-lost above; still play, no guide):** TRT World, Africanews English, TRT 1, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, NTV, Habertürk, Kanal D, Kanal 7, Star TV, Show TV, CNA Originals, History & Warfare Now, CMusic, Everything 80s, Your Country, ZenLIFE, 4 Fun TV, Qmusic TV, FilmRise Westerns, FilmRise Classic TV, KiKA, 4 Fun Kids. (Mostly Turkish Daion/TRT channels and a few FAST channels that Broadcast Atlas does not carry. Six other unmatched channels — TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TV8, Al Jazeera Documentary — were dropped 2026-12-27.)
+- **Unmatched (32 by legacy slug, plus the 2 upstream-lost above; still play, no guide):** TRT World, Africanews English, TRT 1, TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV, Al Jazeera Documentary, CNA Originals, History & Warfare Now, CMusic, Everything 80s, Your Country, ZenLIFE, 4 Fun TV, Qmusic TV, FilmRise Westerns, FilmRise Classic TV, KiKA, 4 Fun Kids. (Mostly Turkish Daion/TRT channels and a few FAST channels that Broadcast Atlas does not carry. The six restored channels — TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TV8, Al Jazeera Documentary — were briefly dropped 2026-12-27 and restored the same day.)
 - Output is deterministic (`gzip mtime=0`); a daily workflow refreshes it and commits only `guide.xml.gz` changes.
 - Validated by `--guide` mode: XML parses, subset ids ⊆ playlist tvg-ids, every programme channel exists, sizes sane.
 
 ## Logos (tvg-logo)
 
-- Mapping: `tools/logos.json` (59/62 shipped channels; the file was filtered from the 68-channel v2 set after the drops). Every URL was fetched live 2026-12-24: HTTP 200, `image/*` content-type, PNG magic bytes, non-trivial size; a 12-logo visual spot-check confirmed the artwork matches the channel (France 24 English, ALJAZEERA, NHK WORLD JAPAN, NBC NEWS NOW, INWONDER, FOX WEATHER, Bloomberg Television, CNA, FILMRISE CLASSIC TV …). Wikimedia 429s on first pass cleared on retry with a descriptive UA.
+- Mapping: `tools/logos.json` (65/68 shipped channels; the six restored channels' logo entries were restored with them). Every URL was fetched live 2026-12-24: HTTP 200, `image/*` content-type, PNG magic bytes, non-trivial size; a 12-logo visual spot-check confirmed the artwork matches the channel (France 24 English, ALJAZEERA, NHK WORLD JAPAN, NBC NEWS NOW, INWONDER, FOX WEATHER, Bloomberg Television, CNA, FILMRISE CLASSIC TV …). Wikimedia 429s on first pass cleared on retry with a descriptive UA.
 - **Without logo (3, ship no `tvg-logo` rather than a broken URL):** Bloomberg TV+ (iptv-org host `jiotvimages.cdn.jio.com` does not resolve), History & Warfare Now (no usable public logo found), Your Country (no logo found). ZenLIFE uses the official `stingray.com` PNG instead of the white SVG.
 - Sources: iptv-org database logo list (CC0/community) and broadcaster sites where noted per-entry in `tools/logos.json`.
 
 ## Daily workflow (2026-12-27 run)
 
-- Run 1: https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200 — **success (green)**, 1m58s, triggered via `workflow_dispatch` on `a556314`. Steps: unit tests, live probe, refresh EPG guide, validate, replace/commit guide only, report failures. It rebuilt and committed `guide.xml.gz` (`09764d5`); `nuvio-live.m3u8` was untouched. The US runner probe passed 61/68 and failed 7 (TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, Kanal 7, TV8, Al Jazeera Documentary), so `tools/report_issue.py` opened tracking issue #1 (https://github.com/xeriomy/nuvio-live-tv/issues/1). Local re-probe confirmed 6 of the 7 fail 3× from TR too (dropped, above) while Kanal 7 passes locally (kept). The workflow never auto-swaps URLs or deletes channels; dropping is a manual decision documented here.
+- Run 1: https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200 — **success (green)**, 1m58s, triggered via `workflow_dispatch` on `a556314`. Steps: unit tests, live probe, refresh EPG guide, validate, replace/commit guide only, report failures. It rebuilt and committed `guide.xml.gz` (`09764d5`); `nuvio-live.m3u8` was untouched. The US runner probe passed 61/68 and failed 7 (TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, Kanal 7, TV8, Al Jazeera Documentary), so `tools/report_issue.py` opened tracking issue #1 (https://github.com/xeriomy/nuvio-live-tv/issues/1). Local re-probe confirmed 6 of the 7 fail 3× from TR too (dropped at the time, above; restored later the same day after a fresh re-probe passed all six) while Kanal 7 passes locally (kept). The workflow never auto-swaps URLs or deletes channels; dropping is a manual decision documented here.
 - Run 2 (after the drops): https://github.com/xeriomy/nuvio-live-tv/actions/runs/52151510267 — **success (green)**, 2m20s, on `e0eaf49`. The US runner probe passed 60/62 and failed only TRT Çocuk (HTTP 403) and Kanal 7 (0/3 segments); both passed locally first-try at 18:23:50Z/18:23:51Z (TRT Çocuk 2560×1440 @ 9.26 Mbps 3/3; Kanal 7 1920×1080 @ 2.20 Mbps 3/3), so both are kept. The run commented the new report on issue #1 (left open as the runner-side tracking issue) and committed the refreshed guide (`d79c18b`, 34 channels / 1129 programmes).
 
-## Quality summary (62 shipped channels, 2026-12-27)
+## Quality summary (68 shipped channels, 2026-12-27; the 62-channel run plus the 6 restored channels re-probed above)
 
-- **Result:** 62/62 OK. Resolutions: 2560×1440 ×8, 1920×1080 ×40, 1280×720 ×13, media playlist (single rendition) ×1 (France 24 English).
-- **Top bandwidths:** TRT World 2560x1440 11.55 Mbps; TRT 1 2560x1440 11.55 Mbps; TRT Haber 2560x1440 11.55 Mbps; TRT Müzik 2560x1440 11.55 Mbps; TRT Avaz 2560x1440 11.55 Mbps.
+- **Result:** 62/62 OK in the 05:25Z run, plus 6/6 restored channels OK in the 18:26Z–18:27Z re-probe. Resolutions: 2560×1440 ×12, 1920×1080 ×42, 1280×720 ×13, media playlist (single rendition) ×1 (France 24 English).
+- **Top bandwidths:** TRT World 2560x1440 11.55 Mbps; TRT 1 2560x1440 11.55 Mbps; TRT 2 2560x1440 11.55 Mbps; TRT Haber 2560x1440 11.55 Mbps; TRT Belgesel 2560x1440 11.55 Mbps.
 - Speeds for every channel are in the table below (Mbps = max-variant BANDWIDTH).
 
 ### News (20)
@@ -99,12 +112,16 @@ Six channels failed **three consecutive live probes each** from the local TR egr
 | Court TV | OK | 1920x1080 | 29.97 | 5.06 | 3/3 | yes | CourtTV.us@SD |
 | Cheddar News | OK | 1920x1080 | 29.97 | 7.00 | 3/3 | yes | CheddarNews.us@SD |
 
-### Türkiye (13)
+### Türkiye (18)
 
 | Channel | Status | Max res | fps | Mbps | Segments | Logo | EPG id |
 |---|---|---|---|---|---|---|---|
 | TRT 1 | OK | 2560x1440 | 50.0 | 11.55 | 3/3 | yes | trt1 |
+| TRT 2 | OK (restored; re-probed 2026-12-27 18:26:20Z) | 2560x1440 | 25.0 | 11.55 | 3/3 | yes | trt2 |
 | TRT Haber | OK | 2560x1440 | 25.0 | 11.55 | 3/3 | yes | TRTHaber.tr@SD |
+| TRT Spor | OK (restored; re-probed 2026-12-27 18:26:28Z) | 2560x1440 | 25.0 | 10.49 | 3/3 | yes | trt-spor |
+| TRT Spor Yıldız | OK (restored; re-probed 2026-12-27 18:26:29Z) | 2560x1440 | 25.0 | 10.49 | 3/3 | yes | trt-spor-yildiz |
+| TRT Belgesel | OK (restored; re-probed 2026-12-27 18:26:31Z) | 2560x1440 | 25.0 | 11.55 | 3/3 | yes | trt-belgesel |
 | TRT Çocuk | OK | 2560x1440 | 25.0 | 9.26 | 3/3 | yes | trt-cocuk |
 | TRT Müzik | OK | 2560x1440 | 25.0 | 11.55 | 3/3 | yes | trt-muzik |
 | TRT Avaz | OK | 2560x1440 | 25.0 | 11.55 | 3/3 | yes | trt-avaz |
@@ -114,13 +131,15 @@ Six channels failed **three consecutive live probes each** from the local TR egr
 | Habertürk | OK | 1920x1080 | - | 2.20 | 3/3 | yes | haberturk |
 | Kanal D | OK | 1920x1080 | - | 2.20 | 3/3 | yes | kanal-d |
 | Kanal 7 | OK | 1920x1080 | - | 2.20 | 3/3 | yes | kanal-7 |
+| TV8 | OK (restored; re-probed 2026-12-27 18:26:33Z) | 1920x1080 | - | 2.20 | 3/3 | yes | tv8 |
 | Star TV | OK | 1280x720 | - | 1.05 | 3/3 | yes | star-tv |
 | Show TV | OK | 1920x1080 | - | 2.20 | 3/3 | yes | show-tv |
 
-### Documentaries (5)
+### Documentaries (6)
 
 | Channel | Status | Max res | fps | Mbps | Segments | Logo | EPG id |
 |---|---|---|---|---|---|---|---|
+| Al Jazeera Documentary | OK (restored; re-probed 2026-12-27, passed try 2 at 18:27:05Z) | 1920x1080 | 25.0 | 6.13 | 3/3 | yes | al-jazeera-documentary |
 | Bloomberg Originals | OK | 1920x1080 | - | 3.00 | 3/3 | yes | BloombergOriginals.us@SD |
 | CNA Originals | OK | 1920x1080 | 29.97 | 4.72 | 3/3 | yes | cna-originals |
 | Documentary+ | OK | 1920x1080 | 29.97 | 4.91 | 3/3 | yes | DocumentaryPlus.us@US |
