@@ -1,0 +1,602 @@
+{
+  "_meta": {
+    "description": "tvg-logo mapping for nuvio-live.m3u8 (v2). Only verified URLs are included; channels without an entry ship without tvg-logo.",
+    "checked_at_utc": "2026-12-24T20:46:52Z",
+    "verification": "each URL fetched live: HTTP 200, content-type image/*, image magic bytes (PNG) and non-trivial size",
+    "verified_count": 65,
+    "total_channels": 68,
+    "without_logo": [
+      "Bloomberg TV+",
+      "History & Warfare Now",
+      "Your Country"
+    ],
+    "sources": "iptv-org database (CC0/community logo list) and broadcaster site (stingray.com) where noted"
+  },
+  "logos": {
+    "France 24 English": {
+      "url": "https://dtil.tmsimg.com/assets/s159111_ld_h15_aa.png?lock=720x540",
+      "source": "iptv-org database (France24.fr, English feed)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 132860,
+      "magic": "PNG",
+      "ok": true
+    },
+    "DW English": {
+      "url": "https://i.imgur.com/8MRNFb9.png",
+      "source": "iptv-org database (DW.de)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 40176,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Al Jazeera English": {
+      "url": "https://dtil.tmsimg.com/assets/s159135_ld_h15_aa.png?lock=720x540",
+      "source": "iptv-org database (AlJazeera.qa)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 112487,
+      "magic": "PNG",
+      "ok": true
+    },
+    "NHK World-Japan": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/NHK_World-Japan_TV.svg/960px-NHK_World-Japan_TV.svg.png",
+      "source": "iptv-org database (NHKWorldJapan.jp)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 23573,
+      "magic": "PNG",
+      "ok": true
+    },
+    "CNA": {
+      "url": "https://i.imgur.com/awIDugE.png",
+      "source": "iptv-org database (CNA.sg)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 61354,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT World": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png",
+      "source": "iptv-org database (TRTWorld.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 44512,
+      "magic": "PNG",
+      "ok": true
+    },
+    "ABC News Australia": {
+      "url": "https://i.imgur.com/BrW7gk8.png",
+      "source": "iptv-org database (ABCNews.au)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 16080,
+      "magic": "PNG",
+      "ok": true
+    },
+    "ABC News Live": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
+      "source": "iptv-org database (ABCNewsLive.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 12740,
+      "magic": "PNG",
+      "ok": true
+    },
+    "CBS News 24/7": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png",
+      "source": "iptv-org database (CBSNews247.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 12090,
+      "magic": "PNG",
+      "ok": true
+    },
+    "NBC News NOW": {
+      "url": "https://i.imgur.com/JZt2qh5.png",
+      "source": "iptv-org database (NBCNewsNOW.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 65739,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Sky News": {
+      "url": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1404.png",
+      "source": "iptv-org database (SkyNews.uk/ie)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 11126,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Euronews English": {
+      "url": "https://i.imgur.com/8t9mdg9.png",
+      "source": "iptv-org database (EuronewsEnglish.fr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 37193,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Africanews English": {
+      "url": "https://i.imgur.com/5UxU4zc.png",
+      "source": "iptv-org database (AfricanewsEnglish.fr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 6963,
+      "magic": "PNG",
+      "ok": true
+    },
+    "LiveNOW from FOX": {
+      "url": "https://i.imgur.com/1JnyzHv.png",
+      "source": "iptv-org database (LiveNOWfromFOX.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 26834,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Scripps News": {
+      "url": "https://cms.scrippsnetworks.com/wp-content/uploads/2022/12/sn_logo@500.png",
+      "source": "iptv-org database (ScrippsNews.us, broadcaster CMS)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 9824,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Bloomberg TV": {
+      "url": "https://i.imgur.com/OuogLHx.png",
+      "source": "iptv-org database (BloombergTV.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 33680,
+      "magic": "PNG",
+      "ok": true
+    },
+    "FOX Weather": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Fox_Weather_logo.svg/960px-Fox_Weather_logo.svg.png",
+      "source": "iptv-org database (FoxWeather.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 58206,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Court TV": {
+      "url": "https://i.imgur.com/jOKA735.png",
+      "source": "iptv-org database (CourtTV.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 80196,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Cheddar News": {
+      "url": "https://i.imgur.com/tuP9GW8.png",
+      "source": "iptv-org database (CheddarNews.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 26442,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT 1": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png",
+      "source": "iptv-org database (TRT1.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 10383,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT 2": {
+      "url": "https://i.imgur.com/iOCQdyD.png",
+      "source": "iptv-org database (TRT2.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 10301,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Haber": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png",
+      "source": "iptv-org database (TRTHaber.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 12739,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Spor": {
+      "url": "https://i.imgur.com/6tv0zxh.png",
+      "source": "iptv-org database (TRTSpor.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 20384,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Spor Yıldız": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg/960px-TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg.png",
+      "source": "iptv-org database (TRTSporYildiz.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 32707,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Belgesel": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/TRT_Belgesel_logo_%282019-%29.svg/960px-TRT_Belgesel_logo_%282019-%29.svg.png",
+      "source": "iptv-org database (TRTBelgesel.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 15818,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Çocuk": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TRT_%C3%87ocuk_logo_%282021%29.svg/960px-TRT_%C3%87ocuk_logo_%282021%29.svg.png",
+      "source": "iptv-org database (TRTCocuk.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 22720,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Müzik": {
+      "url": "https://i.imgur.com/JgUzRH8.png",
+      "source": "iptv-org database (TRTMuzik.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 5994,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Avaz": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png",
+      "source": "iptv-org database (TRTAvaz.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 13616,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Arabi": {
+      "url": "https://i.imgur.com/dEfI2M9.png",
+      "source": "iptv-org database (TRTArabi.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 16987,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TRT Kurdî": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/TRT_Kurd%C3%AE_logo.svg/960px-TRT_Kurd%C3%AE_logo.svg.png",
+      "source": "iptv-org database (TRTKurdi.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 16262,
+      "magic": "PNG",
+      "ok": true
+    },
+    "NTV": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/NTV_%28Turkey%29_logo.svg/960px-NTV_%28Turkey%29_logo.svg.png",
+      "source": "iptv-org database (NTV.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 20551,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Habertürk": {
+      "url": "https://i.imgur.com/6Tw3rUp.png",
+      "source": "iptv-org database (HaberturkTV.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 18769,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Kanal D": {
+      "url": "https://i.imgur.com/9o1atM6.png",
+      "source": "iptv-org database (KanalD.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 116536,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Kanal 7": {
+      "url": "https://i.imgur.com/0gq9xOm.png",
+      "source": "iptv-org database (Kanal7.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 38420,
+      "magic": "PNG",
+      "ok": true
+    },
+    "TV8": {
+      "url": "https://upload.wikimedia.org/wikipedia/tr/thumb/6/68/Tv8_Yeni_Logo.png/960px-Tv8_Yeni_Logo.png",
+      "source": "iptv-org database (TV8.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 254153,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Star TV": {
+      "url": "https://i.imgur.com/9O3DHRB.png",
+      "source": "iptv-org database (StarTV.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 92790,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Show TV": {
+      "url": "https://i.imgur.com/1l7SCCu.png",
+      "source": "iptv-org database (ShowTV.tr)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 52359,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Al Jazeera Documentary": {
+      "url": "https://i.imgur.com/5dNJlLo.png",
+      "source": "iptv-org database (AlJazeeraDocumentary.qa)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 132042,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Bloomberg Originals": {
+      "url": "https://provider-static.plex.tv/epg/cms/production/a69341a2-fce3-4a05-af2e-469540b25d73/BBOriginals_2023_Plex_Stacked_WHTrdx.png",
+      "source": "iptv-org database (BloombergOriginals.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 40638,
+      "magic": "PNG",
+      "ok": true
+    },
+    "CNA Originals": {
+      "url": "https://i.imgur.com/hlFQTrB.png",
+      "source": "iptv-org database (CNAOriginals.sg)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 14405,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Documentary+": {
+      "url": "https://i.imgur.com/x57klfS.png",
+      "source": "iptv-org database (DocumentaryPlus.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 9525,
+      "magic": "PNG",
+      "ok": true
+    },
+    "WaterBear": {
+      "url": "https://framerusercontent.com/images/41VQQ7F0fYlp1MX1N4Ixog5QnPI.png",
+      "source": "iptv-org database (WaterBear.ch)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 6806,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Stingray Classica": {
+      "url": "https://i.imgur.com/nh1k5RC.png",
+      "source": "iptv-org database (StingrayClassica.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 43708,
+      "magic": "PNG",
+      "ok": true
+    },
+    "CMusic": {
+      "url": "https://i.imgur.com/3UppN5P.png",
+      "source": "iptv-org database (StingrayCMusic.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 20405,
+      "magic": "PNG",
+      "ok": true
+    },
+    "DJAZZ": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Stingray_Djazz.png/960px-Stingray_Djazz.png",
+      "source": "iptv-org database (StingrayDJAZZ.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 38219,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Everything 80s": {
+      "url": "https://i.imgur.com/6E3wYrb.png",
+      "source": "iptv-org database (StingrayEverything80s.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 30342,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Hit List": {
+      "url": "https://i.imgur.com/lgpIwId.png",
+      "source": "iptv-org database (StingrayHitList.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 32686,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Nothin' But 90s": {
+      "url": "https://i.imgur.com/Tq3I0po.png",
+      "source": "iptv-org database (StingrayNothinBut90s.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 34396,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Soul Storm": {
+      "url": "https://i.imgur.com/dU1KC3f.png",
+      "source": "iptv-org database (StingraySoulStorm.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 33048,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Today's K-Pop": {
+      "url": "https://i.imgur.com/mMbntB5.png",
+      "source": "iptv-org database (StingrayTodaysKPop.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 43450,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Naturescape": {
+      "url": "https://i.imgur.com/882kd90.png",
+      "source": "iptv-org database (StingrayNaturescape.ca)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 26465,
+      "magic": "PNG",
+      "ok": true
+    },
+    "ZenLIFE": {
+      "url": "https://www.stingray.com/wp-content/uploads/2024/05/ZenLIFE-stingray-300px.png",
+      "source": "broadcaster site (stingray.com ZenLIFE product page)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 7358,
+      "magic": "PNG",
+      "ok": true
+    },
+    "4 Fun TV": {
+      "url": "https://i.imgur.com/rI1wo2l.png",
+      "source": "iptv-org database (4FunTV.pl)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 28028,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Qmusic TV": {
+      "url": "https://i.imgur.com/fMTuqDu.png",
+      "source": "iptv-org database (Qmusic.nl)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 39076,
+      "magic": "PNG",
+      "ok": true
+    },
+    "WildEarth": {
+      "url": "https://i.imgur.com/Vhv5gjN.png",
+      "source": "iptv-org database (WildEarth.za)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 42991,
+      "magic": "PNG",
+      "ok": true
+    },
+    "InWonder": {
+      "url": "https://cdn.uc.assets.prezly.com/5789dc71-b475-4753-9ebf-d47ee21769c6/InWonder_landscape-purple.png",
+      "source": "iptv-org database (InWonder.nl, color landscape)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 54891,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Wonder": {
+      "url": "https://i.imgur.com/LquGNbh.png",
+      "source": "iptv-org database (Wonder.uk)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 21988,
+      "magic": "PNG",
+      "ok": true
+    },
+    "FilmRise Westerns": {
+      "url": "https://provider-static.plex.tv/epg/cms/production/924cac96-f0da-4eea-aab9-87c708a87f99/FilmRise_Western_1500x1000_Light_Logo.png",
+      "source": "iptv-org database (FilmRiseWestern.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 25051,
+      "magic": "PNG",
+      "ok": true
+    },
+    "FilmRise Classic TV": {
+      "url": "https://provider-static.plex.tv/epg/cms/production/028c779c-2a24-4782-a9e4-f66614e170df/FilmRise_ClassicTV_1500x1000_Dark_Logo.png",
+      "source": "iptv-org database (FilmRiseClassicTV.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 85021,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Antiques Road Trip": {
+      "url": "https://i.imgur.com/kkm7VqV.png",
+      "source": "iptv-org database (AntiquesRoadTrip.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 8670,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Antiques Roadshow UK": {
+      "url": "https://i.imgur.com/rKWLv48.png",
+      "source": "iptv-org database (AntiquesRoadshowUK.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 77551,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Red Bull TV": {
+      "url": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "source": "iptv-org database (RedBullTV.at)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 19819,
+      "magic": "PNG",
+      "ok": true
+    },
+    "Outside TV": {
+      "url": "https://i.imgur.com/0UMmG41.png",
+      "source": "iptv-org database (OutsideTV.us)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 26716,
+      "magic": "PNG",
+      "ok": true
+    },
+    "KiKA": {
+      "url": "https://i.imgur.com/vZdNp5S.png",
+      "source": "iptv-org database (KiKA.de)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 27539,
+      "magic": "PNG",
+      "ok": true
+    },
+    "4 Fun Kids": {
+      "url": "https://i.imgur.com/2JO5Y8c.png",
+      "source": "iptv-org database (4FunKids.pl)",
+      "http": 200,
+      "content_type": "image/png",
+      "bytes": 30162,
+      "magic": "PNG",
+      "ok": true
+    }
+  }
+}

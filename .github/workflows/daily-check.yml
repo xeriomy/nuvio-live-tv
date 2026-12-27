@@ -1,0 +1,100 @@
+name: Daily playlist and guide check
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run verifier unit tests
+        run: python3 -m unittest tools.test_verify_playlist tools.test_build_guide -v
+
+      - name: Live-probe playlist streams
+        id: probe
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          python3 tools/verify_playlist.py nuvio-live.m3u8 --json report.json > probe.log 2>&1
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          tail -50 probe.log
+
+      - name: Refresh EPG guide
+        id: guide_build
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          curl --fail --location --retry 3 --retry-delay 5 \
+            https://broadcastatlas.com/guide.xml.gz \
+            --output upstream-guide.xml.gz \
+          && python3 tools/build_guide.py upstream-guide.xml.gz \
+               --playlist nuvio-live.m3u8 \
+               --output guide.xml.gz.new > guide-build.log 2>&1
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          cat guide-build.log
+          exit $code
+
+      - name: Validate refreshed guide
+        id: guide_verify
+        if: steps.guide_build.outputs.exit_code == '0'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          python3 tools/verify_playlist.py --offline --guide guide.xml.gz.new nuvio-live.m3u8 > guide-verify.log 2>&1
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          cat guide-verify.log
+
+      - name: Replace guide only after validation
+        if: steps.guide_build.outputs.exit_code == '0' && steps.guide_verify.outputs.exit_code == '0'
+        run: mv guide.xml.gz.new guide.xml.gz
+
+      - name: Commit refreshed guide only
+        if: steps.guide_build.outputs.exit_code == '0' && steps.guide_verify.outputs.exit_code == '0'
+        shell: bash
+        run: |
+          if git diff --quiet -- guide.xml.gz; then
+            echo "Guide unchanged; no commit needed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add guide.xml.gz
+            git commit -m "chore: refresh EPG guide"
+            git push
+          fi
+
+      - name: Report failures or recovery
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/report_issue.py \
+            --report report.json \
+            --probe-log probe.log \
+            --guide-build-log guide-build.log \
+            --guide-log guide-verify.log \
+            --probe-exit "${{ steps.probe.outputs.exit_code }}" \
+            --guide-exit "${{ steps.guide_verify.outputs.exit_code }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

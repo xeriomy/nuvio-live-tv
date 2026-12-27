@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.new
+upstream-guide.xml.gz
+report.json
+probe.log
+guide-build.log
+guide-verify.log
+v2-probe*.json
+v2-probe*.log
+v2-*.txt
