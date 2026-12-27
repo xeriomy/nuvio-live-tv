@@ -1,6 +1,6 @@
 # Nuvio Live TV Playlist (v2.1)
 
-A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: 68 channels. The 62 channels shipped after the 2026-12-27 v2.1 run passed a full live probe that day (62/62 OK), and the 6 channels dropped in that run were restored the same day after a fresh re-probe contradicted the drops (all 6 passed — see `verification-v2.md`). v2 adds an **EPG guide** (34/68 channels in the latest refresh) and **channel logos** (65/68), and is hosted on GitHub Pages so the same URLs work for phone and TV apps.
+A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: 68 channels. The 62 channels shipped after the 2026-12-27 v2.1 run passed a full live probe that day (62/62 OK), and the 6 channels dropped in that run were restored the same day after a fresh re-probe contradicted the drops (all 6 passed — see `verification-v2.md`). v2 adds an **EPG guide** (56/68 channels in the latest refresh) and **channel logos** (65/68), and is hosted on GitHub Pages so the same URLs work for phone and TV apps. Kanal 7 was pinned to its direct 1080p rendition on 2026-12-27.
 
 ## Stable URLs (phone + TV)
 
@@ -75,13 +75,20 @@ Full per-channel test results (resolution, fps, bitrate, segments): see `verific
 
 ## EPG guide
 
-`guide.xml.gz` is a slim XMLTV subset built from the [Broadcast Atlas](https://broadcastatlas.com/guide.xml.gz) guide (iptv-org CC0 channel data) by `tools/build_guide.py`:
+`guide.xml.gz` is a single deterministic XMLTV file built by merging the Broadcast Atlas subset with three extra sources (`tools/merge_guide.py`):
 
-- **Coverage: 34/68 channels (1129 programmes in the latest 2026-12-27 refresh, commit `d79c18b`).** For matched channels the playlist `tvg-id` *is* the guide ID (e.g. `France24.fr@English`), so matching is exact.
-- DW English and NHK World-Japan had guide data earlier on 2026-12-27 but the upstream Broadcast Atlas guide no longer lists them (as of the 18:20 UTC refresh), so they currently have no EPG.
-- The other 32 channels keep their legacy slug `tvg-id`s and simply have no guide entries — they still play normally. Most are Turkish channels Broadcast Atlas does not carry (TRT 1/2, Spor, Belgesel, Çocuk, Müzik, Avaz, Arabi, Kurdî, TRT World, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV, Al Jazeera Documentary, CNA Originals, …). Full unmatched list: `verification-v2.md`.
+| Source | Builder | Channels covered | Programmes (latest refresh) |
+|---|---|---|---|
+| [Broadcast Atlas](https://broadcastatlas.com/guide.xml.gz) (iptv-org CC0 channel data) | `tools/build_guide.py` | 34 | 1070 |
+| [Türksat Kablo](https://www.turksatkablo.com.tr/) public EPG JSON (`EPG/{DD}.json`, today + tomorrow, Europe/Istanbul +0300) | `tools/build_extra_guide.py` | 18 Turkish channels | 1088 |
+| [NHK World-Japan](https://www3.nhk.or.jp/nhkworld/) public EPG JSON (`masterpl.hls.nhkworld.jp/epg/w/{YYYYMMDD}.json`, +0900) | `tools/build_extra_guide.py` | 1 (`NHKWorldJapan.jp@SD`) | 319 |
+| [kanya-us](https://epg.kanya.io/us/guide.xml.gz) guide (3 remapped channels: FilmRise Classic TV, FilmRise Westerns, ZenLIFE) | `tools/build_extra_guide.py` | 3 | 197 |
+
+- **Coverage: 56/68 channels (2674 programmes, 98220 bytes gz / 702380 bytes xml) in the 2026-12-27 refresh, commit `65f10d1`.** For Broadcast Atlas-matched channels the playlist `tvg-id` *is* the guide ID (e.g. `France24.fr@English`). Extra sources are remapped to our legacy slug `tvg-id`s (`trt1`, `ntv`, `kanal-7`, `filmrise-classic-tv`, …) and channel display names come from our playlist.
+- **Per-source coverage (no duplicates):** Broadcast Atlas 34 channels (France 24 English, Al Jazeera English, CNA, ABC News Australia, ABC News Live, CBS News 24/7, NBC News NOW, Sky News, Euronews English, LiveNOW from FOX, Scripps News, Bloomberg TV, Bloomberg TV+, FOX Weather, Court TV, Cheddar News, TRT Haber, Bloomberg Originals, Documentary+, WaterBear, Stingray Classica, DJAZZ, Hit List, Nothin' But 90s, Soul Storm, Today's K-Pop, Naturescape, WildEarth, InWonder, Wonder, Antiques Road Trip, Antiques Roadshow UK, Red Bull TV, Outside TV) + Türksat Kablo 18 (TRT 1, TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, TRT World, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV) + NHK World-Japan 1 + kanya-us 3 (FilmRise Classic TV, FilmRise Westerns, ZenLIFE).
+- **Still missing (12/68):** DW English, Africanews English, Al Jazeera Documentary, CNA Originals, History & Warfare Now, CMusic, Everything 80s (kanya-us has no programmes for it), Your Country, 4 Fun TV, Qmusic TV, KiKA, 4 Fun Kids. They still play normally without programme info. DW English was dropped by Broadcast Atlas upstream on 2026-12-27; the others are not carried by the four sources above.
 - **Never matched:** the Romanian `KanalD.ro@SD` is hard-excluded — it is not our Turkish Kanal D.
-- A daily GitHub Actions workflow re-downloads the upstream guide, rebuilds the subset, and commits **only** `guide.xml.gz` changes. See below.
+- **Refresh:** `.github/workflows/daily-check.yml` runs daily at 03:17 UTC (and on manual dispatch): rebuilds the Broadcast Atlas subset, fetches today+tomorrow Türksat Kablo and NHK files plus kanya-us, merges and validates (`tools/verify_playlist.py --guide`), refuses any build that loses previously covered channels or fails all extra sources, and commits **only** `guide.xml.gz` when it changes. A single optional source failure is logged and the other sources still merge. The latest green run is [run 52170453137](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52170453137) (all three extra sources succeeded from the US runner). See below.
 
 ## Logos
 
@@ -95,11 +102,11 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 
 ## Daily check workflow
 
-`.github/workflows/daily-check.yml` runs daily (and on demand):
+`.github/workflows/daily-check.yml` runs daily at 03:17 UTC (and on demand):
 
 1. Runs the unit tests, then live-probes all 68 streams (`tools/verify_playlist.py --json report.json`).
-2. Downloads a fresh Broadcast Atlas guide, rebuilds the EPG subset (`tools/build_guide.py`), validates it (`--guide`), and **commits only `guide.xml.gz`** when it changes.
-3. If streams fail or the guide build fails, it opens/updates a single tracking issue ("Daily check failures — stream / EPG") via `tools/report_issue.py`; a later all-green run comments and closes it. Runs on 2026-12-27 ([run 52061964200](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200) and [run 52151510267](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52151510267)) were green and committed refreshed guides; their US runner saw region-scoped failures (issue #1). The first run's failures briefly led to 6 channels being dropped after failing 3× locally; a fresh re-probe the same day passed all 6 and they were restored (see `verification-v2.md`). The second run's only runner failures (TRT Çocuk 403, Kanal 7 segments) both pass locally and were kept.
+2. Downloads a fresh Broadcast Atlas guide and builds the base subset (`tools/build_guide.py`), fetches today+tomorrow Türksat Kablo and NHK World-Japan EPG plus kanya-us (`tools/build_extra_guide.py`; one optional source may fail and be logged, all failing aborts), merges them with a loss guard against the existing `guide.xml.gz` (`tools/merge_guide.py`), validates the result (`--guide`), and **commits only `guide.xml.gz`** when it changes. The guide is replaced only after validation succeeds.
+3. If streams fail or the guide build fails, it opens/updates a single tracking issue ("Daily check failures — stream / EPG") via `tools/report_issue.py`; a later all-green run comments and closes it. Runs on 2026-12-27 ([run 52061964200](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200), [run 52151510267](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52151510267) and [run 52170453137](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52170453137)) were green and committed refreshed guides; their US runner saw region-scoped failures (issue #1). The latest run built the 56/68-channel multi-source guide (Türksat Kablo, NHK and kanya-us all succeeded from the US runner) and committed `guide.xml.gz` (`65f10d1`); its probe passed 61/68 with the same 7 region-scoped runner failures (TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, Kanal 7 pinned 1080p, TV8, Al Jazeera Documentary) that pass locally. The first run's failures briefly led to 6 channels being dropped after failing 3× locally; a fresh re-probe the same day passed all 6 and they were restored (see `verification-v2.md`).
 
 **It never auto-swaps stream URLs and never deletes channels.** CI runners run from a different network/region than you, and several feeds are territory-scoped — a runner failure is a signal to re-verify locally, not proof a channel is dead. Stream URL changes are always a human decision.
 
@@ -107,7 +114,7 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 
 - **A channel is dead:** streams rotate. Re-run the verifier (below) to see which entry fails, then try the alternate feed documented for that channel in the v1 research notes, or drop/replace the entry manually.
 - **403 / "not available in your region":** several feeds are territory-scoped FAST/CDN streams (Amagi/Wurl/CloudFront) that worked from Türkiye at build time but may be blocked elsewhere. Show TV is the one to watch: v2 re-fetched its official live page and the embedded URL is unchanged and still accepted (see `verification-v2.md`) — if it dies, re-fetch `https://www.showtv.com.tr/canli-yayin`.
-- **No guide for a channel:** expected for the 34 channels without guide entries above (32 unmatched + DW English + NHK World-Japan); they play without programme info.
+- **No guide for a channel:** expected for the 12 channels without guide entries listed above; they play without programme info.
 - **Kanal 7 / Daion feeds:** the master URL is static, but variant/segment URIs carry per-request tokens the CDN generates itself — that is normal and needs no action.
 - **Nuvio shows fewer channels than 68:** check for duplicate URLs (the file has none) or an old cached copy of the playlist; re-import the current `nuvio-live.m3u8` from the URL above.
 
@@ -117,16 +124,19 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 python3 tools/verify_playlist.py nuvio-live.m3u8                      # grammar + live probe; exit 0 = healthy
 python3 tools/verify_playlist.py nuvio-live.m3u8 --offline            # grammar only
 python3 tools/verify_playlist.py nuvio-live.m3u8 --offline --guide guide.xml.gz # grammar + EPG subset checks
-python3 -m unittest discover -s tools -p "test_*.py"                  # unit tests (35)
+python3 -m unittest discover -s tools -p "test_*.py"                  # unit tests (51)
 ```
 
-`tools/verify_playlist.py` is stdlib-only Python: it validates M3U grammar against both fork parsers and live-probes each stream (HTTP 200 master/media, max variant, 3 segments, DRM scan — `#EXT-X-KEY:METHOD=NONE` is accepted as non-DRM; any real key is a hard fail).
+`tools/verify_playlist.py` is stdlib-only Python: it validates M3U grammar against both fork parsers, validates XMLTV guide structure/times, and live-probes each stream (HTTP 200 master/media, max variant, 3 segments, DRM scan — `#EXT-X-KEY:METHOD=NONE` is accepted as non-DRM; any real key is a hard fail).
 
 Regenerate the playlist guide locally:
 
 ```bash
 curl -o upstream-guide.xml.gz https://broadcastatlas.com/guide.xml.gz
-python3 tools/build_guide.py upstream-guide.xml.gz   # writes guide.xml.gz (deterministic, mtime=0)
+python3 tools/build_guide.py upstream-guide.xml.gz --playlist nuvio-live.m3u8 --output base-guide.xml.gz
+python3 tools/build_extra_guide.py --playlist nuvio-live.m3u8 --output extra-guide.xml.gz
+python3 tools/merge_guide.py base-guide.xml.gz extra-guide.xml.gz \
+  --playlist nuvio-live.m3u8 --previous guide.xml.gz --output guide.xml.gz  # deterministic, mtime=0
 python3 tools/build_playlist.py                      # rewrites nuvio-live.m3u8 from tools/build_playlist.py + tools/logos.json
 ```
 
