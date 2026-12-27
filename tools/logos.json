@@ -3,14 +3,15 @@
     "description": "tvg-logo mapping for nuvio-live.m3u8 (v2). Only verified URLs are included; channels without an entry ship without tvg-logo.",
     "checked_at_utc": "2026-12-24T20:46:52Z",
     "verification": "each URL fetched live: HTTP 200, content-type image/*, image magic bytes (PNG) and non-trivial size",
-    "verified_count": 65,
-    "total_channels": 68,
+    "verified_count": 59,
+    "total_channels": 62,
     "without_logo": [
       "Bloomberg TV+",
       "History & Warfare Now",
       "Your Country"
     ],
-    "sources": "iptv-org database (CC0/community logo list) and broadcaster site (stingray.com) where noted"
+    "sources": "iptv-org database (CC0/community logo list) and broadcaster site (stingray.com) where noted",
+    "note": "Filtered to the 62 shipped channels after the 2026-12-27 3x-failure drops; logo URLs themselves were verified 2026-12-24."
   },
   "logos": {
     "France 24 English": {
@@ -193,48 +194,12 @@
       "magic": "PNG",
       "ok": true
     },
-    "TRT 2": {
-      "url": "https://i.imgur.com/iOCQdyD.png",
-      "source": "iptv-org database (TRT2.tr)",
-      "http": 200,
-      "content_type": "image/png",
-      "bytes": 10301,
-      "magic": "PNG",
-      "ok": true
-    },
     "TRT Haber": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png",
       "source": "iptv-org database (TRTHaber.tr)",
       "http": 200,
       "content_type": "image/png",
       "bytes": 12739,
-      "magic": "PNG",
-      "ok": true
-    },
-    "TRT Spor": {
-      "url": "https://i.imgur.com/6tv0zxh.png",
-      "source": "iptv-org database (TRTSpor.tr)",
-      "http": 200,
-      "content_type": "image/png",
-      "bytes": 20384,
-      "magic": "PNG",
-      "ok": true
-    },
-    "TRT Spor Yıldız": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg/960px-TRT_Spor_Y%C4%B1ld%C4%B1z_Logo.svg.png",
-      "source": "iptv-org database (TRTSporYildiz.tr)",
-      "http": 200,
-      "content_type": "image/png",
-      "bytes": 32707,
-      "magic": "PNG",
-      "ok": true
-    },
-    "TRT Belgesel": {
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/TRT_Belgesel_logo_%282019-%29.svg/960px-TRT_Belgesel_logo_%282019-%29.svg.png",
-      "source": "iptv-org database (TRTBelgesel.tr)",
-      "http": 200,
-      "content_type": "image/png",
-      "bytes": 15818,
       "magic": "PNG",
       "ok": true
     },
@@ -319,15 +284,6 @@
       "magic": "PNG",
       "ok": true
     },
-    "TV8": {
-      "url": "https://upload.wikimedia.org/wikipedia/tr/thumb/6/68/Tv8_Yeni_Logo.png/960px-Tv8_Yeni_Logo.png",
-      "source": "iptv-org database (TV8.tr)",
-      "http": 200,
-      "content_type": "image/png",
-      "bytes": 254153,
-      "magic": "PNG",
-      "ok": true
-    },
     "Star TV": {
       "url": "https://i.imgur.com/9O3DHRB.png",
       "source": "iptv-org database (StarTV.tr)",
@@ -343,15 +299,6 @@
       "http": 200,
       "content_type": "image/png",
       "bytes": 52359,
-      "magic": "PNG",
-      "ok": true
-    },
-    "Al Jazeera Documentary": {
-      "url": "https://i.imgur.com/5dNJlLo.png",
-      "source": "iptv-org database (AlJazeeraDocumentary.qa)",
-      "http": 200,
-      "content_type": "image/png",
-      "bytes": 132042,
       "magic": "PNG",
       "ok": true
     },

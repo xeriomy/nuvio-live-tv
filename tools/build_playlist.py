@@ -16,6 +16,9 @@ import sys
 DEFAULT_PAGES_BASE = 'https://xeriomy.github.io/nuvio-live-tv'
 
 # (display name, legacy tvg-id slug, group-title, stream URL, EPG guide id or None)
+# v2.1 (2026-12-27): six channels that failed three consecutive live probes were
+# dropped with a report entry in verification-v2.md (no silent swaps):
+#   TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TV8, Al Jazeera Documentary.
 CHANNELS = [
     # ---- News (20) ----
     ('France 24 English', 'france24-english', 'News',
@@ -79,19 +82,11 @@ CHANNELS = [
      'https://hls.livecdn.io/cheddar.com/cheddar/playlist.m3u8',
      'CheddarNews.us@SD'),
 
-    # ---- Türkiye (18) ----
+    # ---- Türkiye (13) ----
     ('TRT 1', 'trt1', 'Türkiye',
      'https://tv-trt1.medya.trt.com.tr/master.m3u8', None),
-    ('TRT 2', 'trt2', 'Türkiye',
-     'https://tv-trt2.medya.trt.com.tr/master.m3u8', None),
     ('TRT Haber', 'trt-haber', 'Türkiye',
      'https://tv-trthaber.medya.trt.com.tr/master.m3u8', 'TRTHaber.tr@SD'),
-    ('TRT Spor', 'trt-spor', 'Türkiye',
-     'https://trt.daioncdn.net/trtspor/master.m3u8?app=web&platform=trtspor', None),
-    ('TRT Spor Yıldız', 'trt-spor-yildiz', 'Türkiye',
-     'https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor', None),
-    ('TRT Belgesel', 'trt-belgesel', 'Türkiye',
-     'https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8', None),
     ('TRT Çocuk', 'trt-cocuk', 'Türkiye',
      'https://tv-trtcocuk.medya.trt.com.tr/master.m3u8', None),
     ('TRT Müzik', 'trt-muzik', 'Türkiye',
@@ -110,8 +105,6 @@ CHANNELS = [
      'https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3', None),
     ('Kanal 7', 'kanal-7', 'Türkiye',
      'https://kanal7.daioncdn.net/kanal7/kanal7.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3', None),
-    ('TV8', 'tv8', 'Türkiye',
-     'https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3', None),
     ('Star TV', 'star-tv', 'Türkiye',
      'https://dogus.daioncdn.net/startv/startv.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9', None),
     # Official live page https://www.showtv.com.tr/canli-yayin re-fetched 2026-12-24:
@@ -119,9 +112,7 @@ CHANNELS = [
     ('Show TV', 'show-tv', 'Türkiye',
      'https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&st=RBzhSuGauna0OGld-DJUVA&e=1664766175&tv=1', None),
 
-    # ---- Documentaries (6) ----
-    ('Al Jazeera Documentary', 'al-jazeera-documentary', 'Documentaries',
-     'https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8', None),
+    # ---- Documentaries (5) ----
     ('Bloomberg Originals', 'bloomberg-originals', 'Documentaries',
      'https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8',
      'BloombergOriginals.us@SD'),
@@ -236,12 +227,12 @@ def main(argv=None):
     ap.add_argument('--logos', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logos.json'))
     args = ap.parse_args(argv)
 
-    # sanity: unique URLs, unique tvg-ids, 68 channels
+    # sanity: unique URLs, unique tvg-ids, 62 channels (68 minus 6 dropped 2026-12-27)
     urls = [c[3] for c in CHANNELS]
     assert len(urls) == len(set(urls)), 'duplicate stream URL'
     ids = [c[4] or c[1] for c in CHANNELS]
     assert len(ids) == len(set(ids)), 'duplicate tvg-id'
-    assert len(CHANNELS) == 68, f'expected 68 channels, got {len(CHANNELS)}'
+    assert len(CHANNELS) == 62, f'expected 62 channels, got {len(CHANNELS)}'
 
     logos = load_logos(args.logos)
     text = render_playlist(args.pages_base, logos)
