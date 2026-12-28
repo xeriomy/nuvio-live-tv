@@ -91,10 +91,12 @@ class TestBuildGuide(unittest.TestCase):
 
     def test_output_is_valid_xml_and_deterministic(self):
         self.build()
-        first = open(self.out, 'rb').read()
+        with open(self.out, 'rb') as f:
+            first = f.read()
         h1 = hashlib.sha256(first).hexdigest()
         self.build()
-        second = open(self.out, 'rb').read()
+        with open(self.out, 'rb') as f:
+            second = f.read()
         self.assertEqual(first, second)
         self.assertEqual(h1, hashlib.sha256(second).hexdigest())
         # gzip mtime bytes (offset 4..8) must be zero

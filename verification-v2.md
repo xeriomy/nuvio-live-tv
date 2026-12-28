@@ -1,5 +1,58 @@
 # Verification v2 — nuvio-live.m3u8
 
+## User-requested lineup prune (2026-12-29)
+
+The user sent Nuvio Live TV screenshots with red/orange strokes and asked in Arabic: **"احذف كل الي فوقهم خط احمر"** ("delete every channel marked with a red line"). The lead's reading of the five screenshots was verified name-by-name against the actual `nuvio-live.m3u8` blocks and `tools/build_playlist.py` entries before editing; every removed name matched exactly. This was a manual, user-requested removal — no channel was dropped or swapped automatically, and the daily workflow's no-auto-swap/no-auto-delete rules are unchanged.
+
+### Removed channels (39) — exact list
+
+| Screenshot group | Removed (all marked with a red/orange stroke) |
+|---|---|
+| News (16) | ABC News Australia, ABC News Live, Africanews English, Bloomberg TV, Bloomberg TV+, CBS News 24/7, Cheddar News, CNA, Court TV, DW English, Euronews English, FOX Weather, France 24 English, LiveNOW from FOX, NHK World-Japan, Scripps News |
+| Documentaries (5) | Bloomberg Originals, CNA Originals, Documentary+, History & Warfare Now, WaterBear |
+| Music & Ambience (13, whole group) | 4 Fun TV, CMusic, DJAZZ, Everything 80s, Hit List, Naturescape, Nothin' But 90s, Qmusic TV, Soul Storm, Stingray Classica, Today's K-Pop, Your Country, ZenLIFE |
+| Entertainment (4, whole group) | Antiques Road Trip, Antiques Roadshow UK, FilmRise Classic TV, FilmRise Westerns |
+| Sports & Outdoors (1) | Outside TV |
+
+Unmarked channels in those groups were kept: News — Al Jazeera English, NBC News NOW, Sky News, TRT World; Documentaries — Al Jazeera Documentary; Sports & Outdoors — Red Bull TV. Türkiye (18), Science & Nature (3) and Kids & Family (2) were untouched.
+
+### Kept channels (29) — exact list
+
+| Group | Count | Channels |
+|---|---|---|
+| News | 4 | Al Jazeera English, NBC News NOW, Sky News, TRT World |
+| Türkiye | 18 | TRT 1, TRT 2, TRT Haber, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV |
+| Documentaries | 1 | Al Jazeera Documentary |
+| Science & Nature | 3 | WildEarth, InWonder, Wonder |
+| Sports & Outdoors | 1 | Red Bull TV |
+| Kids & Family | 2 | KiKA, 4 Fun Kids |
+
+`Music & Ambience` and `Entertainment` are now empty and disappear completely from the generated playlist. `tools/build_playlist.py` was pruned and `python3 tools/build_playlist.py` regenerated `nuvio-live.m3u8`: **29 EXTINF entries**, 6 groups, 29/29 logos, playlist md5 **`94dd781e396d18a3c562872a7fd8fab9`**. Remaining channel order, names, URLs and groups are preserved. One EPG-only change accompanied the prune: Broadcast Atlas now carries KiKA, so its playlist `tvg-id` changed from legacy `kika` to `KiKA.de@SD` (same URL, name, group and logo; makes its EPG match valid). `tools/logos.json` keeps old entries harmlessly and only the 29 kept logos are rendered.
+
+### Live probe (2026-12-29)
+
+- **Command:** `python3 tools/verify_playlist.py nuvio-live.m3u8 --json prune-probe.json`
+- **Time / egress:** 2026-12-28T22:07:38Z–22:08:22Z UTC (2026-12-29 01:07–01:08 Europe/Istanbul), Malatya, TR egress.
+- **Result:** **29/29 channels OK, exit code 0**, all passed on try 1; HTTP 200, 3/3 segments, no real DRM key. No failures.
+- **Resolutions:** 2560×1440 ×12 (TRT World, TRT 1, TRT 2, TRT Haber, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî); 1920×1080 ×14 (Al Jazeera English, NBC News NOW, Sky News, NTV, Habertürk, Kanal D, TV8, Show TV, Al Jazeera Documentary, WildEarth, InWonder, Red Bull TV, KiKA, 4 Fun Kids); 1280×720 ×2 (Star TV, Wonder); media playlist ×1 (Kanal 7 pinned 1080p rendition, reported as `media`). Full per-channel JSON is in `prune-probe.json` (not committed).
+
+### EPG regeneration (2026-12-29)
+
+Pipeline run per the daily workflow: fresh `https://broadcastatlas.com/guide.xml.gz` → `tools/build_guide.py` → `tools/build_extra_guide.py` → `tools/merge_guide.py --previous guide.xml.gz` → `tools/verify_playlist.py --offline --guide` (validation passed before replacing `guide.xml.gz`).
+
+- **Upstream:** Broadcast Atlas 844 channels / 30,905 programmes. Base subset: **9 channels / 461 programmes** (Al Jazeera English, NBC News NOW, Sky News, TRT Haber, KiKA, WildEarth, InWonder, Wonder, Red Bull TV).
+- **Extra:** Türksat Kablo **18 channels / 1,113 programmes** (TRT 1, TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, TRT World, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV). NHK World-Japan and kanya-us were skipped automatically because none of their mapped channels remain in the playlist (`build_extra_guide.py` now skips absent sources instead of reporting fetch/programme failures).
+- **Merged guide:** **27/29 channels covered, 1,574 programmes, 30,285 bytes gz / 263,760 bytes xml**, deterministic gzip mtime=0, md5 **`2f4d08b4ccbf551cd28f3c2aa377b362`**. `verify_playlist.py --offline --guide guide.xml.gz nuvio-live.m3u8`: **GRAMMAR: OK, GUIDE: OK** (27 guide ids match playlist tvg-ids of 29 channels; every programme references a guide channel; XMLTV times valid and ordered).
+- **Remaining channels without guide entries (2/29):** Al Jazeera Documentary (`al-jazeera-documentary`) and 4 Fun Kids (`4-fun-kids`). Both play normally without programme info.
+- **Guard fix for a legitimate prune:** `merge_guide.py`'s loss guard now only guards channels still present in the playlist, so merging against the previous 56-channel guide does not treat the 39 intentional removals as unexpected EPG loss; it still refuses losing any covered channel that remains in the playlist (tested).
+
+### Tests and files (2026-12-29)
+
+- `python3 -m unittest tools.test_verify_playlist tools.test_build_guide tools.test_build_extra_guide`: **54 tests, all pass**. Added a test asserting the generated `build_playlist.py` output has exactly the 29 kept channels, none of the 39 removed channels, and exactly the six remaining groups; added tests for skipping absent extra sources and for the prune-aware loss guard.
+- Changed: `tools/build_playlist.py`, `nuvio-live.m3u8`, `tools/build_extra_guide.py`, `tools/merge_guide.py`, `tools/test_verify_playlist.py`, `tools/test_build_guide.py` (closed file handles in deterministic test), `tools/test_build_extra_guide.py`, `guide.xml.gz`, `README.md`, `verification-v2.md`. `.github/workflows/daily-check.yml` needed no changes (same three test modules and guide pipeline; probe and guide logic scale to 29 channels). `docs/` remains untracked and untouched.
+
+## Earlier v2.1 verification (2026-12-27)
+
 > **v2.1 update (2026-12-27):** six channels that failed three consecutive live probes were dropped (see "Dropped channels"). The playlist briefly shipped **62 channels**; all 62 passed a fresh full live probe on 2026-12-27 (62/62 OK, exit 0). The original 2026-12-24 v2 result was 68/68 OK. The daily workflow's latest Broadcast Atlas refresh (commit `d79c18b`, 18:20 UTC) covers **34/68** channels: upstream no longer lists DW English or NHK World-Japan, so those two lost their guide entries.
 >
 > **Correction (2026-12-27, later same day): the drops in commit `e0eaf49` are reverted.** Dropping channels was never user-approved (approval covered EPG/logos/GitHub publishing), and a fresh 3-try re-probe from this device at 18:26:20Z–18:27:05Z contradicts the drop probe: TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel and TV8 passed first-try (HTTP 200, valid ladders, 3/3 segments) and Al Jazeera Documentary passed on try 2 (try 1 was HTTP 200 with only 2/3 segments). All six are restored; the playlist ships **68 channels** again. The 62-channel probe below is kept as the historical record of that run. See the restored-channel table under "Dropped channels" for per-try results.

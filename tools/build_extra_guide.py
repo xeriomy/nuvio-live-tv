@@ -428,56 +428,65 @@ def collect_sources(playlist_channels, base_date, fetcher=None, log=print):
         return res
 
     # 1. Türksat Kablo (today + tomorrow day-of-month files)
-    try:
-        days = []
-        for offset in (0, 1):
-            day = base_date + datetime.timedelta(days=offset)
-            url = TURKSAT_URL.format(day=day.day)
-            days.append((day, fetcher(url)))
-        res = _filter_result('turksat', parse_turksat(days))
-        if not res['programmes']:
-            raise RuntimeError('no mapped programmes found')
-        # Ensure all mapped tvg-ids exist in our playlist.
-        missing_ids = sorted({p['tvg_id'] for p in res['programmes']} - playlist_set)
-        if missing_ids:
-            raise RuntimeError(f"mapped ids missing from playlist: {missing_ids}")
-        res['unmatched_names'] = res.get('unmatched', [])
-        results['turksat'] = res
-        log(f"source turksat: OK — {len(res['matched'])} channels mapped, "
-            f"{len(res['programmes'])} programmes")
-        log(f"turksat unmatched source channel names ({len(res['unmatched_names'])}): "
-            + ', '.join(res['unmatched_names']))
-    except Exception as e:  # noqa: BLE001
-        failures['turksat'] = str(e)
-        log(f"source turksat: FAILED — {e}")
+    if not (set(TURKSAT_NAME_TO_TVGID.values()) & playlist_set):
+        log("source turksat: SKIPPED — no mapped channels in playlist")
+    else:
+        try:
+            days = []
+            for offset in (0, 1):
+                day = base_date + datetime.timedelta(days=offset)
+                url = TURKSAT_URL.format(day=day.day)
+                days.append((day, fetcher(url)))
+            res = _filter_result('turksat', parse_turksat(days))
+            if not res['programmes']:
+                raise RuntimeError('no mapped programmes found')
+            # Ensure all mapped tvg-ids exist in our playlist.
+            missing_ids = sorted({p['tvg_id'] for p in res['programmes']} - playlist_set)
+            if missing_ids:
+                raise RuntimeError(f"mapped ids missing from playlist: {missing_ids}")
+            res['unmatched_names'] = res.get('unmatched', [])
+            results['turksat'] = res
+            log(f"source turksat: OK — {len(res['matched'])} channels mapped, "
+                f"{len(res['programmes'])} programmes")
+            log(f"turksat unmatched source channel names ({len(res['unmatched_names'])}): "
+                + ', '.join(res['unmatched_names']))
+        except Exception as e:  # noqa: BLE001
+            failures['turksat'] = str(e)
+            log(f"source turksat: FAILED — {e}")
 
     # 2. NHK World-Japan (today + tomorrow JST files)
-    try:
-        days = []
-        for offset in (0, 1):
-            day = base_date + datetime.timedelta(days=offset)
-            url = NHK_URL.format(ymd=day.strftime('%Y%m%d'))
-            days.append(fetcher(url))
-        res = _filter_result('nhk', parse_nhk(days))
-        if not res['programmes']:
-            raise RuntimeError('no programmes found')
-        results['nhk'] = res
-        log(f"source nhk: OK — {len(res['programmes'])} programmes")
-    except Exception as e:  # noqa: BLE001
-        failures['nhk'] = str(e)
-        log(f"source nhk: FAILED — {e}")
+    if NHK_TVGID not in playlist_set:
+        log("source nhk: SKIPPED — no mapped channels in playlist")
+    else:
+        try:
+            days = []
+            for offset in (0, 1):
+                day = base_date + datetime.timedelta(days=offset)
+                url = NHK_URL.format(ymd=day.strftime('%Y%m%d'))
+                days.append(fetcher(url))
+            res = _filter_result('nhk', parse_nhk(days))
+            if not res['programmes']:
+                raise RuntimeError('no programmes found')
+            results['nhk'] = res
+            log(f"source nhk: OK — {len(res['programmes'])} programmes")
+        except Exception as e:  # noqa: BLE001
+            failures['nhk'] = str(e)
+            log(f"source nhk: FAILED — {e}")
 
     # 3. kanya-us guide (3 remapped channels)
-    try:
-        res = _filter_result('kanya', parse_kanya(fetcher(KANYA_URL)))
-        if not res['programmes']:
-            raise RuntimeError('no remapped programmes found')
-        results['kanya'] = res
-        log(f"source kanya: OK — {len(set(p['tvg_id'] for p in res['programmes']))} "
-            f"channels, {len(res['programmes'])} programmes")
-    except Exception as e:  # noqa: BLE001
-        failures['kanya'] = str(e)
-        log(f"source kanya: FAILED — {e}")
+    if not (set(KANYA_ID_TO_TVGID.values()) & playlist_set):
+        log("source kanya: SKIPPED — no mapped channels in playlist")
+    else:
+        try:
+            res = _filter_result('kanya', parse_kanya(fetcher(KANYA_URL)))
+            if not res['programmes']:
+                raise RuntimeError('no remapped programmes found')
+            results['kanya'] = res
+            log(f"source kanya: OK — {len(set(p['tvg_id'] for p in res['programmes']))} "
+                f"channels, {len(res['programmes'])} programmes")
+        except Exception as e:  # noqa: BLE001
+            failures['kanya'] = str(e)
+            log(f"source kanya: FAILED — {e}")
 
     return results, failures
 

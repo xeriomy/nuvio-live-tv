@@ -1,6 +1,6 @@
-# Nuvio Live TV Playlist (v2.1)
+# Nuvio Live TV Playlist (v2.2)
 
-A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: 68 channels. The 62 channels shipped after the 2026-12-27 v2.1 run passed a full live probe that day (62/62 OK), and the 6 channels dropped in that run were restored the same day after a fresh re-probe contradicted the drops (all 6 passed — see `verification-v2.md`). v2 adds an **EPG guide** (56/68 channels in the latest refresh) and **channel logos** (65/68), and is hosted on GitHub Pages so the same URLs work for phone and TV apps. Kanal 7 was pinned to its direct 1080p rendition on 2026-12-27.
+A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: **29 channels** after the user-requested prune on 2026-12-29 (39 channels marked with red/orange strokes in the Nuvio screenshots were removed; see `verification-v2.md` for the exact removed/kept lists). All 29 channels passed the full live probe that day (29/29 OK, first try), and **27/29** have EPG entries in the latest refresh. All 29 carry a live-verified logo. v2 is hosted on GitHub Pages so the same URLs work for phone and TV apps. Kanal 7 remains pinned to its direct 1080p rendition (2026-12-27).
 
 ## Stable URLs (phone + TV)
 
@@ -52,48 +52,45 @@ The same playlist URL can be pasted into other M3U players on TV/phone (TiviMate
 
 ## What's inside
 
-68 channels in 8 groups, one best verified URL per channel (unique URLs — both forks collapse duplicates):
+29 channels in 6 groups, one best verified URL per channel (unique URLs — both forks collapse duplicates):
 
-| Group | Count |
-|---|---|
-| News | 20 |
-| Türkiye | 18 |
-| Documentaries | 6 |
-| Music & Ambience | 13 |
-| Science & Nature | 3 |
-| Entertainment | 4 |
-| Sports & Outdoors | 2 |
-| Kids & Family | 2 |
+| Group | Count | Channels |
+|---|---|---|
+| News | 4 | Al Jazeera English, NBC News NOW, Sky News, TRT World |
+| Türkiye | 18 | TRT 1, TRT 2, TRT Haber, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV |
+| Documentaries | 1 | Al Jazeera Documentary |
+| Science & Nature | 3 | WildEarth, InWonder, Wonder |
+| Sports & Outdoors | 1 | Red Bull TV |
+| Kids & Family | 2 | KiKA, 4 Fun Kids |
+
+The **Music & Ambience** (13) and **Entertainment** (4) groups were removed entirely in the 2026-12-29 prune and no longer appear in the playlist. Removed channels (39 total): ABC News Australia, ABC News Live, Africanews English, Bloomberg TV, Bloomberg TV+, CBS News 24/7, Cheddar News, CNA, Court TV, DW English, Euronews English, FOX Weather, France 24 English, LiveNOW from FOX, NHK World-Japan, Scripps News, Bloomberg Originals, CNA Originals, Documentary+, History & Warfare Now, WaterBear, 4 Fun TV, CMusic, DJAZZ, Everything 80s, Hit List, Naturescape, Nothin' But 90s, Qmusic TV, Soul Storm, Stingray Classica, Today's K-Pop, Your Country, ZenLIFE, Antiques Road Trip, Antiques Roadshow UK, FilmRise Classic TV, FilmRise Westerns, Outside TV. Kept unmarked channels that remain: the 29 in the table above (Türkiye, Science & Nature and Kids & Family were untouched, plus Al Jazeera English, TRT World, NBC News NOW, Sky News, Al Jazeera Documentary, Red Bull TV). `tools/build_playlist.py` is the source of truth; `tools/logos.json` keeps the old entries harmlessly (only kept channels are rendered).
 
 Full per-channel test results (resolution, fps, bitrate, segments): see `verification-v2.md`. The v1 report is kept as `verification.md` for history.
 
 **Best-quality highlights**
-- **TRT family + TRT World: 2560×1440** up to 11.55 Mbps (TRT 1 is 1440p50) — the highest-quality lawful free feeds found. TRT 2, TRT Spor, TRT Spor Yıldız and TRT Belgesel were briefly dropped on 2026-12-27 after failing 3× probes, then restored the same day when a fresh re-probe passed all of them first-try.
-- **DW English:** 1920×1080 @ 50 fps, 6.22 Mbps — smoothest international news feed.
-- **CNA:** 1080p @ 8.00 Mbps; **NHK World-Japan (smarttv):** 1080p @ 7.00 Mbps; **Cheddar News:** 1080p @ 7.00 Mbps.
-- Most other international channels: 1080p @ 3–6 Mbps; a handful are 720p (see `verification-v2.md`). No official free 4K live feed was found.
+- **TRT family + TRT World: 2560×1440** up to 11.55 Mbps (TRT 1 is 1440p50) — the highest-quality lawful free feeds found; 12 of the 29 channels are 2560×1440.
+- **News:** Al Jazeera English 1080p @ 6.13 Mbps; NBC News NOW and Sky News 1080p @ 5.25 Mbps; TRT World 1440p @ 11.55 Mbps.
+- **Documentaries / Nature:** Al Jazeera Documentary 1080p @ 6.13 Mbps; InWonder 1080p @ 6.33 Mbps; WildEarth 1080p @ 4.72 Mbps; Wonder 720p @ 3.33 Mbps.
+- The remaining channels are 1080p, 720p (Star TV, Wonder) or the pinned 1080p media playlist for Kanal 7 (see `verification-v2.md`). No official free 4K live feed was found.
 
 ## EPG guide
 
-`guide.xml.gz` is a single deterministic XMLTV file built by merging the Broadcast Atlas subset with three extra sources (`tools/merge_guide.py`):
+`guide.xml.gz` is a single deterministic XMLTV file built by merging the Broadcast Atlas subset with Türksat Kablo's Turkish EPG (`tools/merge_guide.py`). NHK World-Japan and kanya-us are skipped automatically when none of their mapped channels are in the playlist (as after the 2026-12-29 prune):
 
-| Source | Builder | Channels covered | Programmes (latest refresh) |
+| Source | Builder | Channels covered | Programmes (2026-12-29 refresh) |
 |---|---|---|---|
-| [Broadcast Atlas](https://broadcastatlas.com/guide.xml.gz) (iptv-org CC0 channel data) | `tools/build_guide.py` | 34 | 1070 |
-| [Türksat Kablo](https://www.turksatkablo.com.tr/) public EPG JSON (`EPG/{DD}.json`, today + tomorrow, Europe/Istanbul +0300) | `tools/build_extra_guide.py` | 18 Turkish channels | 1088 |
-| [NHK World-Japan](https://www3.nhk.or.jp/nhkworld/) public EPG JSON (`masterpl.hls.nhkworld.jp/epg/w/{YYYYMMDD}.json`, +0900) | `tools/build_extra_guide.py` | 1 (`NHKWorldJapan.jp@SD`) | 319 |
-| [kanya-us](https://epg.kanya.io/us/guide.xml.gz) guide (3 remapped channels: FilmRise Classic TV, FilmRise Westerns, ZenLIFE) | `tools/build_extra_guide.py` | 3 | 197 |
+| [Broadcast Atlas](https://broadcastatlas.com/guide.xml.gz) (iptv-org CC0 channel data) | `tools/build_guide.py` | 9 | 461 |
+| [Türksat Kablo](https://www.turksatkablo.com.tr/) public EPG JSON (`EPG/{DD}.json`, today + tomorrow, Europe/Istanbul +0300) | `tools/build_extra_guide.py` | 18 Turkish channels | 1113 |
 
-- **Coverage: 56/68 channels (2674 programmes, 98220 bytes gz / 702380 bytes xml) in the 2026-12-27 refresh, commit `65f10d1`.** For Broadcast Atlas-matched channels the playlist `tvg-id` *is* the guide ID (e.g. `France24.fr@English`). Extra sources are remapped to our legacy slug `tvg-id`s (`trt1`, `ntv`, `kanal-7`, `filmrise-classic-tv`, …) and channel display names come from our playlist.
-- **Per-source coverage (no duplicates):** Broadcast Atlas 34 channels (France 24 English, Al Jazeera English, CNA, ABC News Australia, ABC News Live, CBS News 24/7, NBC News NOW, Sky News, Euronews English, LiveNOW from FOX, Scripps News, Bloomberg TV, Bloomberg TV+, FOX Weather, Court TV, Cheddar News, TRT Haber, Bloomberg Originals, Documentary+, WaterBear, Stingray Classica, DJAZZ, Hit List, Nothin' But 90s, Soul Storm, Today's K-Pop, Naturescape, WildEarth, InWonder, Wonder, Antiques Road Trip, Antiques Roadshow UK, Red Bull TV, Outside TV) + Türksat Kablo 18 (TRT 1, TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, TRT World, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV) + NHK World-Japan 1 + kanya-us 3 (FilmRise Classic TV, FilmRise Westerns, ZenLIFE).
-- **Still missing (12/68):** DW English, Africanews English, Al Jazeera Documentary, CNA Originals, History & Warfare Now, CMusic, Everything 80s (kanya-us has no programmes for it), Your Country, 4 Fun TV, Qmusic TV, KiKA, 4 Fun Kids. They still play normally without programme info. DW English was dropped by Broadcast Atlas upstream on 2026-12-27; the others are not carried by the four sources above.
+- **Coverage: 27/29 channels (1574 programmes, 30285 bytes gz / 263760 bytes xml, mobile md5 `2f4d08b4ccbf551cd28f3c2aa377b362`) in the 2026-12-29 refresh.** For Broadcast Atlas-matched channels the playlist `tvg-id` *is* the guide ID (e.g. `AlJazeera.qa@English`, `KiKA.de@SD`). Türksat channels use legacy slug `tvg-id`s (`trt1`, `ntv`, `kanal-7`, …) and channel display names come from our playlist. KiKA moved from legacy slug `kika` to guide id `KiKA.de@SD` on 2026-12-29 because Broadcast Atlas now carries it; its stream URL, name, group and logo are unchanged.
+- **Covered by source (no duplicates):** Broadcast Atlas 9 (Al Jazeera English, NBC News NOW, Sky News, TRT Haber, WildEarth, InWonder, Wonder, Red Bull TV, KiKA) + Türksat Kablo 18 (TRT 1, TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, TRT Çocuk, TRT Müzik, TRT Avaz, TRT Arabi, TRT Kurdî, TRT World, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV).
+- **Still missing (2/29):** Al Jazeera Documentary (`al-jazeera-documentary`) and 4 Fun Kids (`4-fun-kids`). Both play normally without programme info; Broadcast Atlas and Türksat do not carry guide data for them.
 - **Never matched:** the Romanian `KanalD.ro@SD` is hard-excluded — it is not our Turkish Kanal D.
-- **Refresh:** `.github/workflows/daily-check.yml` runs daily at 03:17 UTC (and on manual dispatch): rebuilds the Broadcast Atlas subset, fetches today+tomorrow Türksat Kablo and NHK files plus kanya-us, merges and validates (`tools/verify_playlist.py --guide`), refuses any build that loses previously covered channels or fails all extra sources, and commits **only** `guide.xml.gz` when it changes. A single optional source failure is logged and the other sources still merge. The latest green run is [run 52170453137](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52170453137) (all three extra sources succeeded from the US runner). See below.
+- **Refresh:** `.github/workflows/daily-check.yml` runs daily at 03:17 UTC (and on manual dispatch): rebuilds the Broadcast Atlas subset, fetches today+tomorrow Türksat Kablo (and only fetches NHK/kanya-us if their channels are in the playlist), merges and validates (`tools/verify_playlist.py --guide`), refuses any build that loses a previously covered channel still in the playlist or fails all extra sources, and commits **only** `guide.xml.gz` when it changes. A single optional source failure is skipped/logged and the other sources still merge. The previous 2026-12-27 green run was [run 52170453137](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52170453137); its 56/68 guide was regenerated for the pruned lineup on 2026-12-29.
 
 ## Logos
 
-- 65/68 channels carry a `tvg-logo`; every URL in `tools/logos.json` was fetched live (HTTP 200, image content-type, PNG signature checked) — no broken logo URLs are shipped.
-- 3 channels ship without a logo rather than a broken image: Bloomberg TV+, History & Warfare Now, Your Country.
+- 29/29 channels carry a `tvg-logo`; every URL in `tools/logos.json` was fetched live (HTTP 200, image content-type, PNG signature checked) — no broken logo URLs are shipped. Logo entries for removed channels remain in `tools/logos.json` harmlessly but are not rendered.
 - Sources: the iptv-org database logo list and broadcaster sites (noted per entry in `tools/logos.json`).
 
 ## File format
@@ -104,19 +101,19 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 
 `.github/workflows/daily-check.yml` runs daily at 03:17 UTC (and on demand):
 
-1. Runs the unit tests, then live-probes all 68 streams (`tools/verify_playlist.py --json report.json`).
-2. Downloads a fresh Broadcast Atlas guide and builds the base subset (`tools/build_guide.py`), fetches today+tomorrow Türksat Kablo and NHK World-Japan EPG plus kanya-us (`tools/build_extra_guide.py`; one optional source may fail and be logged, all failing aborts), merges them with a loss guard against the existing `guide.xml.gz` (`tools/merge_guide.py`), validates the result (`--guide`), and **commits only `guide.xml.gz`** when it changes. The guide is replaced only after validation succeeds.
-3. If streams fail or the guide build fails, it opens/updates a single tracking issue ("Daily check failures — stream / EPG") via `tools/report_issue.py`; a later all-green run comments and closes it. Runs on 2026-12-27 ([run 52061964200](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200), [run 52151510267](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52151510267) and [run 52170453137](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52170453137)) were green and committed refreshed guides; their US runner saw region-scoped failures (issue #1). The latest run built the 56/68-channel multi-source guide (Türksat Kablo, NHK and kanya-us all succeeded from the US runner) and committed `guide.xml.gz` (`65f10d1`); its probe passed 61/68 with the same 7 region-scoped runner failures (TRT 2, TRT Spor, TRT Spor Yıldız, TRT Belgesel, Kanal 7 pinned 1080p, TV8, Al Jazeera Documentary) that pass locally. The first run's failures briefly led to 6 channels being dropped after failing 3× locally; a fresh re-probe the same day passed all 6 and they were restored (see `verification-v2.md`).
+1. Runs the unit tests (54), then live-probes all 29 streams (`tools/verify_playlist.py --json report.json`).
+2. Downloads a fresh Broadcast Atlas guide and builds the base subset (`tools/build_guide.py`), fetches today+tomorrow Türksat Kablo EPG and any still-applicable extra sources (`tools/build_extra_guide.py`; one optional source may fail and be logged, all failing aborts), merges them with a loss guard for channels still in the playlist (`tools/merge_guide.py`), validates the result (`--guide`), and **commits only `guide.xml.gz`** when it changes. The guide is replaced only after validation succeeds.
+3. If streams fail or the guide build fails, it opens/updates a single tracking issue ("Daily check failures — stream / EPG") via `tools/report_issue.py`; a later all-green run comments and closes it. Earlier 2026-12-27 runs ([run 52061964200](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200), [run 52151510267](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52151510267) and [run 52170453137](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52170453137)) were green and committed refreshed guides; their US runner saw region-scoped failures (issue #1), while the same feeds passed locally in Türkiye. The 2026-12-29 prune was manual and user-requested; no channel is dropped automatically.
 
-**It never auto-swaps stream URLs and never deletes channels.** CI runners run from a different network/region than you, and several feeds are territory-scoped — a runner failure is a signal to re-verify locally, not proof a channel is dead. Stream URL changes are always a human decision.
+**It never auto-swaps stream URLs and never deletes channels.** CI runners run from a different network/region than you, and several feeds are territory-scoped — a runner failure is a signal to re-verify locally, not proof a channel is dead. Stream URL changes and channel removals are always human decisions.
 
 ## Troubleshooting
 
 - **A channel is dead:** streams rotate. Re-run the verifier (below) to see which entry fails, then try the alternate feed documented for that channel in the v1 research notes, or drop/replace the entry manually.
 - **403 / "not available in your region":** several feeds are territory-scoped FAST/CDN streams (Amagi/Wurl/CloudFront) that worked from Türkiye at build time but may be blocked elsewhere. Show TV is the one to watch: v2 re-fetched its official live page and the embedded URL is unchanged and still accepted (see `verification-v2.md`) — if it dies, re-fetch `https://www.showtv.com.tr/canli-yayin`.
-- **No guide for a channel:** expected for the 12 channels without guide entries listed above; they play without programme info.
+- **No guide for a channel:** expected for the 2 channels without guide entries listed above (Al Jazeera Documentary, 4 Fun Kids); they play without programme info.
 - **Kanal 7 / Daion feeds:** the master URL is static, but variant/segment URIs carry per-request tokens the CDN generates itself — that is normal and needs no action.
-- **Nuvio shows fewer channels than 68:** check for duplicate URLs (the file has none) or an old cached copy of the playlist; re-import the current `nuvio-live.m3u8` from the URL above.
+- **Nuvio shows fewer channels than 29:** check for duplicate URLs (the file has none) or an old cached copy of the playlist; re-import the current `nuvio-live.m3u8` from the URL above.
 
 ## Re-verify
 
@@ -124,7 +121,7 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 python3 tools/verify_playlist.py nuvio-live.m3u8                      # grammar + live probe; exit 0 = healthy
 python3 tools/verify_playlist.py nuvio-live.m3u8 --offline            # grammar only
 python3 tools/verify_playlist.py nuvio-live.m3u8 --offline --guide guide.xml.gz # grammar + EPG subset checks
-python3 -m unittest discover -s tools -p "test_*.py"                  # unit tests (51)
+python3 -m unittest discover -s tools -p "test_*.py"                  # unit tests (54)
 ```
 
 `tools/verify_playlist.py` is stdlib-only Python: it validates M3U grammar against both fork parsers, validates XMLTV guide structure/times, and live-probes each stream (HTTP 200 master/media, max variant, 3 segments, DRM scan — `#EXT-X-KEY:METHOD=NONE` is accepted as non-DRM; any real key is a hard fail).

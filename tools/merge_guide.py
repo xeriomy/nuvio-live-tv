@@ -138,7 +138,9 @@ def merge_guides(base_path, extra_path, playlist_path, output_path, previous_pat
             prev_covered = _covered_ids(prev_root)
         except Exception as e:  # noqa: BLE001
             raise ValueError(f"cannot read previous guide {previous_path}: {e}")
-        lost = sorted(prev_covered - new_covered)
+        # Channels intentionally removed from the playlist are no longer part
+        # of the guide contract; only guard coverage for channels still shipped.
+        lost = sorted((prev_covered & playlist_set) - new_covered)
         if lost:
             raise ValueError(
                 f"merged guide unexpectedly loses previously covered channel(s) "

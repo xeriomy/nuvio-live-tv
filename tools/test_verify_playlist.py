@@ -317,5 +317,73 @@ class TestValidateGuide(unittest.TestCase):
             self.cleanup(d)
 
 
+class TestPrunedLineup(unittest.TestCase):
+    REMOVED = {
+        'ABC News Australia', 'ABC News Live', 'Africanews English',
+        'Bloomberg TV', 'Bloomberg TV+', 'CBS News 24/7', 'Cheddar News',
+        'CNA', 'Court TV', 'DW English', 'Euronews English', 'FOX Weather',
+        'France 24 English', 'LiveNOW from FOX', 'NHK World-Japan',
+        'Scripps News', 'Bloomberg Originals', 'CNA Originals',
+        'Documentary+', 'History & Warfare Now', 'WaterBear', '4 Fun TV',
+        'CMusic', 'DJAZZ', 'Everything 80s', 'Hit List', 'Naturescape',
+        "Nothin' But 90s", 'Qmusic TV', 'Soul Storm', 'Stingray Classica',
+        "Today's K-Pop", 'Your Country', 'ZenLIFE', 'Antiques Road Trip',
+        'Antiques Roadshow UK', 'FilmRise Classic TV', 'FilmRise Westerns',
+        'Outside TV',
+    }
+    KEPT_GROUPS = {
+        'News': {'Al Jazeera English', 'NBC News NOW', 'Sky News', 'TRT World'},
+        'Türkiye': {
+            'TRT 1', 'TRT 2', 'TRT Haber', 'TRT Spor', 'TRT Spor Yıldız',
+            'TRT Belgesel', 'TRT Çocuk', 'TRT Müzik', 'TRT Avaz', 'TRT Arabi',
+            'TRT Kurdî', 'NTV', 'Habertürk', 'Kanal D', 'Kanal 7', 'TV8',
+            'Star TV', 'Show TV',
+        },
+        'Documentaries': {'Al Jazeera Documentary'},
+        'Science & Nature': {'WildEarth', 'InWonder', 'Wonder'},
+        'Sports & Outdoors': {'Red Bull TV'},
+        'Kids & Family': {'KiKA', '4 Fun Kids'},
+    }
+
+    def test_build_playlist_output_has_exactly_pruned_lineup(self):
+        import contextlib
+        import io
+        import re
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import build_playlist as bp
+
+        kept = set().union(*self.KEPT_GROUPS.values())
+        self.assertEqual(len(self.REMOVED), 39)
+        self.assertEqual(len(kept), 29)
+        self.assertFalse(self.REMOVED & kept)
+        d = tempfile.mkdtemp()
+        out = os.path.join(d, 'nuvio-live.m3u8')
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = bp.main(['-o', out])
+            self.assertEqual(rc, 0)
+            with open(out, encoding='utf-8') as f:
+                lines = f.read().splitlines()
+        finally:
+            import shutil
+            shutil.rmtree(d, ignore_errors=True)
+        extinf = [l for l in lines if l.startswith('#EXTINF:')]
+        self.assertEqual(len(extinf), 29)
+        names = set()
+        groups = {}
+        for line in extinf:
+            m = re.search(r'tvg-name="([^"]+)".*group-title="([^"]+)",(.*)$', line)
+            self.assertIsNotNone(m, line)
+            name, group, display = m.group(1), m.group(2), m.group(3)
+            self.assertEqual(name, display)
+            names.add(name)
+            groups.setdefault(group, set()).add(name)
+        self.assertEqual(names, kept)
+        self.assertEqual(groups, self.KEPT_GROUPS)
+        self.assertFalse(names & self.REMOVED)
+        self.assertNotIn('group-title="Music & Ambience"', '\n'.join(lines))
+        self.assertNotIn('group-title="Entertainment"', '\n'.join(lines))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

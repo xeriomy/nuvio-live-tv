@@ -228,6 +228,32 @@ class TestBuildExtraXml(unittest.TestCase):
         self.assertIn('+0900', offsets)
         self.assertEqual(stats['channels'], 7)  # trt1, show-tv, ntv, NHK, 3 kanya
 
+    def test_collect_sources_skips_sources_with_no_playlist_channels(self):
+        pl = os.path.join(self.dir, 'tr_pruned.m3u8')
+        with open(pl, 'w', encoding='utf-8') as f:
+            f.write(PLAYLIST.split('#EXTINF:-1 tvg-id="NHKWorldJapan.jp@SD"')[0])
+            f.write('#EXTINF:-1 tvg-id="DW.de@English" tvg-name="DW English" group-title="News",DW English\n')
+            f.write('https://example.com/dw.m3u8\n')
+        channels = bx.load_playlist_channels(pl)
+        requested = []
+
+        def fake_fetch(url):
+            requested.append(url)
+            if 'turksatkablo' in url:
+                day = 27 if url.endswith('/27.json') else 28
+                import json
+                return json.dumps(TURKSAT_DAY1 if day == 27 else TURKSAT_DAY2).encode()
+            raise AssertionError(f'unexpected fetch for absent source: {url}')
+
+        logs = []
+        results, failures = bx.collect_sources(
+            channels, datetime.date(2026, 12, 27), fetcher=fake_fetch, log=logs.append)
+        self.assertEqual(sorted(results), ['turksat'])
+        self.assertEqual(failures, {})
+        self.assertTrue(all('turksatkablo' in u for u in requested))
+        self.assertTrue(any('source nhk: SKIPPED' in line for line in logs))
+        self.assertTrue(any('source kanya: SKIPPED' in line for line in logs))
+
     def test_deterministic_output(self):
         results = self._results()
         xml1, _ = bx.build_extra_xml(results, self.channels)
@@ -235,9 +261,11 @@ class TestBuildExtraXml(unittest.TestCase):
         self.assertEqual(xml1, xml2)
         out = os.path.join(self.dir, 'extra.xml.gz')
         bx.write_gzip_deterministic(out, xml1)
-        first = open(out, 'rb').read()
+        with open(out, 'rb') as f:
+            first = f.read()
         bx.write_gzip_deterministic(out, xml2)
-        second = open(out, 'rb').read()
+        with open(out, 'rb') as f:
+            second = f.read()
         self.assertEqual(first, second)
         self.assertEqual(first[4:8], b'\x00\x00\x00\x00')
         self.assertEqual(hashlib.sha256(first).hexdigest(),
@@ -294,7 +322,8 @@ class TestMergeGuide(unittest.TestCase):
 
     def test_merge_channels_programmes_deterministic(self):
         stats = mg.merge_guides(self.base, self.extra, self.pl, self.out)
-        root = ET.fromstring(gzip.decompress(open(self.out, 'rb').read()))
+        with open(self.out, 'rb') as f:
+            root = ET.fromstring(gzip.decompress(f.read()))
         ids = [c.get('id') for c in root.findall('channel')]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(ids, ['DW.de@English', 'trt1', 'show-tv', 'ntv',
@@ -304,15 +333,18 @@ class TestMergeGuide(unittest.TestCase):
         self.assertEqual(stats['base_channels'], 1)
         self.assertEqual(stats['extra_channels'], 7)
         self.assertTrue({p.get('channel') for p in root.findall('programme')} <= set(ids))
-        first = open(self.out, 'rb').read()
+        with open(self.out, 'rb') as f:
+            first = f.read()
         mg.merge_guides(self.base, self.extra, self.pl, self.out)
-        second = open(self.out, 'rb').read()
+        with open(self.out, 'rb') as f:
+            second = f.read()
         self.assertEqual(first, second)
         self.assertEqual(first[4:8], b'\x00\x00\x00\x00')
 
     def test_base_wins_on_overlapping_channel_id(self):
         # Add a same-id channel to extra; base keeps its channel + programme.
-        extra_root = ET.parse(gzip.open(self.extra)).getroot()
+        with gzip.open(self.extra, 'rb') as f:
+            extra_root = ET.parse(f).getroot()
         c = ET.SubElement(extra_root, 'channel', id='DW.de@English')
         ET.SubElement(c, 'display-name').text = 'DW English'
         p = ET.SubElement(extra_root, 'programme',
@@ -322,7 +354,8 @@ class TestMergeGuide(unittest.TestCase):
         with open(self.extra, 'wb') as f:
             f.write(gzip.compress(ET.tostring(extra_root), mtime=0))
         stats = mg.merge_guides(self.base, self.extra, self.pl, self.out)
-        root = ET.fromstring(gzip.decompress(open(self.out, 'rb').read()))
+        with open(self.out, 'rb') as f:
+            root = ET.fromstring(gzip.decompress(f.read()))
         self.assertEqual([c.get('id') for c in root.findall('channel')].count('DW.de@English'), 1)
         dw_titles = [p.find('title').text for p in root.findall('programme')
                      if p.get('channel') == 'DW.de@English']
@@ -353,6 +386,31 @@ class TestMergeGuide(unittest.TestCase):
             f.write(gzip.compress(bad, mtime=0))
         with self.assertRaises(ValueError):
             mg.merge_guides(self.base, self.extra, self.pl, self.out)
+
+    def test_loss_guard_ignores_channels_pruned_from_playlist(self):
+        prev = os.path.join(self.dir, 'prev.xml.gz')
+        prev_xml = b'''<tv>
+ <channel id="DW.de@English"><display-name>DW English</display-name></channel>
+ <channel id="trt1"><display-name>TRT 1</display-name></channel>
+ <channel id="removed-channel"><display-name>Removed</display-name></channel>
+ <programme start="20261227200000 +0000" stop="20261227210000 +0000" channel="DW.de@English">
+  <title>DW News</title></programme>
+ <programme start="20261227000000 +0300" stop="20261227010000 +0300" channel="trt1">
+  <title>Old</title></programme>
+ <programme start="20261227000000 +0300" stop="20261227010000 +0300" channel="removed-channel">
+  <title>Gone</title></programme>
+</tv>'''
+        with open(prev, 'wb') as f:
+            f.write(gzip.compress(prev_xml, mtime=0))
+        stats = mg.merge_guides(self.base, self.extra, self.pl, self.out,
+                                previous_path=prev)
+        self.assertTrue(os.path.exists(self.out))
+        with open(self.out, 'rb') as f:
+            root = ET.fromstring(gzip.decompress(f.read()))
+        ids = [c.get('id') for c in root.findall('channel')]
+        self.assertNotIn('removed-channel', ids)
+        self.assertIn('trt1', ids)
+        self.assertGreater(stats['channels'], 0)
 
     def test_loss_guard_refuses_dropped_channel_and_keeps_output_untouched(self):
         prev = os.path.join(self.dir, 'prev.xml.gz')
