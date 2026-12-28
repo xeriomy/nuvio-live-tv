@@ -138,6 +138,22 @@ class TestClassifyKey(unittest.TestCase):
         self.assertTrue(vp.classify_key('AES-128', 'https://example.com/key.bin'))
 
 
+class TestPickBestVariant(unittest.TestCase):
+    def test_prefers_resolution_area_before_bandwidth(self):
+        variants = [
+            {'resolution': '1920x1080', 'bandwidth': 9_000_000, 'uri': '1080-high'},
+            {'resolution': '2560x1440', 'bandwidth': 6_000_000, 'uri': '1440-low'},
+        ]
+        self.assertEqual(vp._pick_best_variant(variants)['uri'], '1440-low')
+
+    def test_same_resolution_prefers_bandwidth(self):
+        variants = [
+            {'resolution': '1920x1080', 'bandwidth': 3_000_000, 'uri': '1080-low'},
+            {'resolution': '1920x1080', 'bandwidth': 6_000_000, 'uri': '1080-high'},
+        ]
+        self.assertEqual(vp._pick_best_variant(variants)['uri'], '1080-high')
+
+
 class TestHeaderAndLogo(unittest.TestCase):
     def test_header_with_https_url_tvg_passes(self):
         hdr = '#EXTM3U url-tvg="https://example.github.io/repo/guide.xml.gz"\n'
@@ -344,6 +360,118 @@ class TestPrunedLineup(unittest.TestCase):
         'Sports & Outdoors': {'Red Bull TV'},
         'Kids & Family': {'KiKA', '4 Fun Kids'},
     }
+
+    # 2026-12-29 quality pin: every channel is pinned to its highest durable
+    # rendition (max pixel area, then max bandwidth). These are the exact
+    # shipped URLs and the original master URLs they replace.
+    PINNED = {
+        'Al Jazeera English': 'https://live-hls-apps-aje-fa.getaj.net/AJE/01.m3u8',
+        'TRT World': 'https://tv-trtworld.medya.trt.com.tr/master_1440.m3u8',
+        'NBC News NOW': 'https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master_5.m3u8',
+        'Sky News': 'https://d25w9q07b2mtmw.cloudfront.net/live/master_5.m3u8',
+        'TRT 1': 'https://tv-trt1.medya.trt.com.tr/master_1440.m3u8',
+        'TRT 2': 'https://tv-trt2.medya.trt.com.tr/master_1440.m3u8',
+        'TRT Haber': 'https://tv-trthaber.medya.trt.com.tr/master_1440.m3u8',
+        'TRT Spor': 'https://trt.daioncdn.net/trtspor/master_1440p.m3u8?app=web&platform=trtspor',
+        'TRT Spor Yıldız': 'https://trt.daioncdn.net/trtspor-yildiz/master_1440p.m3u8?app=web&platform=trtspor',
+        'TRT Belgesel': 'https://tv-trtbelgesel.medya.trt.com.tr/master_1440.m3u8',
+        'TRT Çocuk': 'https://tv-trtcocuk.medya.trt.com.tr/master_1440.m3u8',
+        'TRT Müzik': 'https://tv-trtmuzik.medya.trt.com.tr/master_1440.m3u8',
+        'TRT Avaz': 'https://tv-trtavaz.medya.trt.com.tr/master_1440.m3u8',
+        'TRT Arabi': 'https://tv-trtarabi.medya.trt.com.tr/master_1440.m3u8',
+        'TRT Kurdî': 'https://tv-trtkurdi.medya.trt.com.tr/master_1440.m3u8',
+        'NTV': 'https://dogus.daioncdn.net/ntv/ntv_1080p.m3u8?ce=3',
+        'Habertürk': 'https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3',
+        'Kanal D': 'https://demiroren.daioncdn.net/kanald/kanald_1080p.m3u8?app=kanald_web&ce=3',
+        'Kanal 7': 'https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3',
+        'TV8': 'https://tv8.daioncdn.net/tv8/tv8_1080p.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3',
+        'Star TV': 'https://dogus.daioncdn.net/startv/startv_720p.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9',
+        'Show TV': 'https://ciner.daioncdn.net/showtv/showtv_1080p.m3u8?app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&ce=3',
+        'Al Jazeera Documentary': 'https://live-hls-apps-ajd-fa.getaj.net/AJD/01.m3u8',
+        'WildEarth': 'https://dqga3jatxofgx.cloudfront.net/WildEarth1080.m3u8',
+        'InWonder': 'https://amg00861-amg00861c9-stirr-us-8243.playouts.now.amagi.tv/1080p-en/index.m3u8',
+        'Wonder': 'https://wonder-samsung-uk.amagi.tv/720p-vtt/index.m3u8',
+        'Red Bull TV': 'https://d1hlbgn3fph0cz.cloudfront.net/playlist_1920x1080.m3u8',
+        'KiKA': 'https://kikahls.akamaized.net/hls/live/2022690/livetvkika_ww/master-1080p-5000.m3u8',
+        '4 Fun Kids': 'https://stream.4fun.tv:8889/hd/kids_hd_high.m3u8',
+    }
+    MASTER_URLS = {
+        'Al Jazeera English': 'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8',
+        'TRT World': 'https://tv-trtworld.medya.trt.com.tr/master.m3u8',
+        'NBC News NOW': 'https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master.m3u8',
+        'Sky News': 'https://d25w9q07b2mtmw.cloudfront.net/live/master.m3u8',
+        'TRT 1': 'https://tv-trt1.medya.trt.com.tr/master.m3u8',
+        'TRT 2': 'https://tv-trt2.medya.trt.com.tr/master.m3u8',
+        'TRT Haber': 'https://tv-trthaber.medya.trt.com.tr/master.m3u8',
+        'TRT Spor': 'https://trt.daioncdn.net/trtspor/master.m3u8?app=web&platform=trtspor',
+        'TRT Spor Yıldız': 'https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor',
+        'TRT Belgesel': 'https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8',
+        'TRT Çocuk': 'https://tv-trtcocuk.medya.trt.com.tr/master.m3u8',
+        'TRT Müzik': 'https://tv-trtmuzik.medya.trt.com.tr/master.m3u8',
+        'TRT Avaz': 'https://tv-trtavaz.medya.trt.com.tr/master.m3u8',
+        'TRT Arabi': 'https://tv-trtarabi.medya.trt.com.tr/master.m3u8',
+        'TRT Kurdî': 'https://tv-trtkurdi.medya.trt.com.tr/master.m3u8',
+        'NTV': 'https://dogus.daioncdn.net/ntv/ntv.m3u8?ce=3&token=e8c0dec16bf84c8cc187224d13811c0e705fd2c58b25d7ee',
+        'Habertürk': 'https://ciner.daioncdn.net/haberturktv/haberturktv.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3',
+        'Kanal D': 'https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3',
+        'Kanal 7': 'https://kanal7.daioncdn.net/kanal7/kanal7.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3',
+        'TV8': 'https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3',
+        'Star TV': 'https://dogus.daioncdn.net/startv/startv.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9',
+        'Show TV': 'https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&st=RBzhSuGauna0OGld-DJUVA&e=1664766175&tv=1',
+        'Al Jazeera Documentary': 'https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8',
+        'WildEarth': 'https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8',
+        'InWonder': 'https://amg00861-amg00861c9-stirr-us-8243.playouts.now.amagi.tv/playlist.m3u8',
+        'Wonder': 'https://wonder-samsung-uk.amagi.tv/playlist.m3u8',
+        'Red Bull TV': 'https://d1hlbgn3fph0cz.cloudfront.net/playlist.m3u8',
+        'KiKA': 'https://kika-live.ard-mcdn.de/kika/live/hls/de/master.m3u8',
+        '4 Fun Kids': 'https://stream.4fun.tv:8889/hls/4fk.m3u8',
+    }
+    # Channels that must stay on their master because no durable static variant
+    # exists (name -> master URL). Empty on 2026-12-29: all 29 were pinnable.
+    MASTER_EXCEPTIONS = {}
+
+    def test_pinned_urls_replace_masters_except_documented_exceptions(self):
+        import contextlib
+        import io
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import build_playlist as bp
+
+        kept = set().union(*self.KEPT_GROUPS.values())
+        self.assertEqual(set(self.PINNED) | set(self.MASTER_EXCEPTIONS), kept)
+        self.assertFalse(set(self.PINNED) & set(self.MASTER_EXCEPTIONS))
+        self.assertEqual(len(self.PINNED) + len(self.MASTER_EXCEPTIONS), 29)
+        self.assertEqual(set(self.MASTER_URLS), kept)
+        for name, url in self.PINNED.items():
+            self.assertNotEqual(url, self.MASTER_URLS[name], name)
+            self.assertNotIn(name, self.MASTER_EXCEPTIONS)
+
+        d = tempfile.mkdtemp()
+        out = os.path.join(d, 'nuvio-live.m3u8')
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = bp.main(['-o', out])
+            self.assertEqual(rc, 0)
+            entries = vp.extract_entries(out)
+        finally:
+            import shutil
+            shutil.rmtree(d, ignore_errors=True)
+        by_name = dict(entries)
+        self.assertEqual(len(by_name), 29)
+        for name, pinned_url in self.PINNED.items():
+            self.assertEqual(by_name[name], pinned_url, f'{name} must ship pinned URL')
+            self.assertNotEqual(by_name[name], self.MASTER_URLS[name],
+                                f'{name} still ships its master URL')
+            self.assertNotIn(by_name[name], set(self.MASTER_URLS.values()),
+                             f'{name} ships a master URL belonging to some channel')
+        for name, master_url in self.MASTER_EXCEPTIONS.items():
+            self.assertEqual(by_name[name], master_url,
+                             f'{name} exception must stay on its master URL')
+            self.assertNotIn(by_name[name], self.PINNED.values())
+        # No master ladder entry points remain anywhere in the shipped file.
+        self.assertFalse([u for u in by_name.values()
+                          if u in set(self.MASTER_URLS.values())])
+        self.assertFalse([u for u in by_name.values()
+                          if u.split('?', 1)[0].endswith('/master.m3u8')])
 
     def test_build_playlist_output_has_exactly_pruned_lineup(self):
         import contextlib

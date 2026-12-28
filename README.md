@@ -1,6 +1,6 @@
 # Nuvio Live TV Playlist (v2.2)
 
-A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: **29 channels** after the user-requested prune on 2026-12-29 (39 channels marked with red/orange strokes in the Nuvio screenshots were removed; see `verification-v2.md` for the exact removed/kept lists). All 29 channels passed the full live probe that day (29/29 OK, first try), and **27/29** have EPG entries in the latest refresh. All 29 carry a live-verified logo. v2 is hosted on GitHub Pages so the same URLs work for phone and TV apps. Kanal 7 remains pinned to its direct 1080p rendition (2026-12-27).
+A ready-to-use, lawful live-TV playlist (`nuvio-live.m3u8`) for **Nuvio Enhanced** on Android: **29 channels** after the user-requested prune on 2026-12-29 (39 channels marked with red/orange strokes in the Nuvio screenshots were removed; see `verification-v2.md` for the exact removed/kept lists). All 29 channels passed the full live probe that day (29/29 OK, first try), and **27/29** have EPG entries in the latest refresh. All 29 carry a live-verified logo. v2 is hosted on GitHub Pages so the same URLs work for phone and TV apps. **All 29 channels are pinned to their highest durable single rendition (2026-12-29)** so Nuvio/ExoPlayer ABR cannot fall back to a lower rung; Kanal 7's original 1080p pin from 2026-12-27 is unchanged.
 
 ## Stable URLs (phone + TV)
 
@@ -52,7 +52,7 @@ The same playlist URL can be pasted into other M3U players on TV/phone (TiviMate
 
 ## What's inside
 
-29 channels in 6 groups, one best verified URL per channel (unique URLs — both forks collapse duplicates):
+29 channels in 6 groups, one highest-quality pinned URL per channel (unique URLs — both forks collapse duplicates):
 
 | Group | Count | Channels |
 |---|---|---|
@@ -67,11 +67,14 @@ The **Music & Ambience** (13) and **Entertainment** (4) groups were removed enti
 
 Full per-channel test results (resolution, fps, bitrate, segments): see `verification-v2.md`. The v1 report is kept as `verification.md` for history.
 
-**Best-quality highlights**
-- **TRT family + TRT World: 2560×1440** up to 11.55 Mbps (TRT 1 is 1440p50) — the highest-quality lawful free feeds found; 12 of the 29 channels are 2560×1440.
+**Best-quality highlights (all pinned — ABR cannot downscale)**
+- **Pinning (2026-12-29):** every channel is a direct single-rendition media playlist, chosen by max pixel area then max bandwidth from its master. All 29 were probed 3× (then re-probed ~3 min later) as media playlists: HTTP 200, 3/3 segments, no DRM, and ffprobe confirmed the pinned resolution. Session `sid`/rotating tokens were stripped; no expiring/signed URL is shipped.
+- **TRT family + TRT World: 2560×1440** up to 11.55 Mbps (TRT 1 is 1440p50) — 12 of the 29 channels are 2560×1440.
 - **News:** Al Jazeera English 1080p @ 6.13 Mbps; NBC News NOW and Sky News 1080p @ 5.25 Mbps; TRT World 1440p @ 11.55 Mbps.
 - **Documentaries / Nature:** Al Jazeera Documentary 1080p @ 6.13 Mbps; InWonder 1080p @ 6.33 Mbps; WildEarth 1080p @ 4.72 Mbps; Wonder 720p @ 3.33 Mbps.
-- The remaining channels are 1080p, 720p (Star TV, Wonder) or the pinned 1080p media playlist for Kanal 7 (see `verification-v2.md`). No official free 4K live feed was found.
+- **720p-max official feeds:** Star TV (720p @ 1.05 Mbps) and Wonder (720p @ 3.33 Mbps) — their official ladders have no 1080p rung.
+- **Low-bitrate official 1080p feeds:** Kanal 7, NTV, Habertürk, Kanal D, TV8 and Show TV are pinned at 2.20 Mbps (the highest bitrate those official Daion feeds offer).
+- The remaining channels are 1080p (15 total). No official free 4K live feed was found. Full table in `verification-v2.md`.
 
 ## EPG guide
 
@@ -101,7 +104,7 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 
 `.github/workflows/daily-check.yml` runs daily at 03:17 UTC (and on demand):
 
-1. Runs the unit tests (54), then live-probes all 29 streams (`tools/verify_playlist.py --json report.json`).
+1. Runs the unit tests (57), then live-probes all 29 streams (`tools/verify_playlist.py --json report.json`).
 2. Downloads a fresh Broadcast Atlas guide and builds the base subset (`tools/build_guide.py`), fetches today+tomorrow Türksat Kablo EPG and any still-applicable extra sources (`tools/build_extra_guide.py`; one optional source may fail and be logged, all failing aborts), merges them with a loss guard for channels still in the playlist (`tools/merge_guide.py`), validates the result (`--guide`), and **commits only `guide.xml.gz`** when it changes. The guide is replaced only after validation succeeds.
 3. If streams fail or the guide build fails, it opens/updates a single tracking issue ("Daily check failures — stream / EPG") via `tools/report_issue.py`; a later all-green run comments and closes it. Earlier 2026-12-27 runs ([run 52061964200](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52061964200), [run 52151510267](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52151510267) and [run 52170453137](https://github.com/xeriomy/nuvio-live-tv/actions/runs/52170453137)) were green and committed refreshed guides; their US runner saw region-scoped failures (issue #1), while the same feeds passed locally in Türkiye. The 2026-12-29 prune was manual and user-requested; no channel is dropped automatically.
 
@@ -112,7 +115,7 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 - **A channel is dead:** streams rotate. Re-run the verifier (below) to see which entry fails, then try the alternate feed documented for that channel in the v1 research notes, or drop/replace the entry manually.
 - **403 / "not available in your region":** several feeds are territory-scoped FAST/CDN streams (Amagi/Wurl/CloudFront) that worked from Türkiye at build time but may be blocked elsewhere. Show TV is the one to watch: v2 re-fetched its official live page and the embedded URL is unchanged and still accepted (see `verification-v2.md`) — if it dies, re-fetch `https://www.showtv.com.tr/canli-yayin`.
 - **No guide for a channel:** expected for the 2 channels without guide entries listed above (Al Jazeera Documentary, 4 Fun Kids); they play without programme info.
-- **Kanal 7 / Daion feeds:** the master URL is static, but variant/segment URIs carry per-request tokens the CDN generates itself — that is normal and needs no action.
+- **Pinned feeds / Daion channels:** all 29 playlist URLs point directly at single-rendition media playlists, not masters. For the 9 Daion channels (TRT Spor, TRT Spor Yıldız, NTV, Habertürk, Kanal D, Kanal 7, TV8, Star TV, Show TV), session `sid`/expiring params were stripped and only static `app`/`platform`/`ce` params remain; segment URIs inside the media playlist still carry per-request tokens the CDN generates itself — that is normal and needs no action. If a pinned URL ever dies, restore that channel's master from git history and re-test before shipping.
 - **Nuvio shows fewer channels than 29:** check for duplicate URLs (the file has none) or an old cached copy of the playlist; re-import the current `nuvio-live.m3u8` from the URL above.
 
 ## Re-verify
@@ -121,10 +124,10 @@ Designed to the intersection of both forks' parsers: line 1 `#EXTM3U url-tvg="ht
 python3 tools/verify_playlist.py nuvio-live.m3u8                      # grammar + live probe; exit 0 = healthy
 python3 tools/verify_playlist.py nuvio-live.m3u8 --offline            # grammar only
 python3 tools/verify_playlist.py nuvio-live.m3u8 --offline --guide guide.xml.gz # grammar + EPG subset checks
-python3 -m unittest discover -s tools -p "test_*.py"                  # unit tests (54)
+python3 -m unittest discover -s tools -p "test_*.py"                  # unit tests (57)
 ```
 
-`tools/verify_playlist.py` is stdlib-only Python: it validates M3U grammar against both fork parsers, validates XMLTV guide structure/times, and live-probes each stream (HTTP 200 master/media, max variant, 3 segments, DRM scan — `#EXT-X-KEY:METHOD=NONE` is accepted as non-DRM; any real key is a hard fail).
+`tools/verify_playlist.py` is stdlib-only Python: it validates M3U grammar against both fork parsers, validates XMLTV guide structure/times, and live-probes each stream (HTTP 200 media playlist or best master variant by resolution area then bandwidth, 3 segments, DRM scan — `#EXT-X-KEY:METHOD=NONE` is accepted as non-DRM; any real key is a hard fail).
 
 Regenerate the playlist guide locally:
 

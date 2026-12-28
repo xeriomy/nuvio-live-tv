@@ -17,85 +17,130 @@ DEFAULT_PAGES_BASE = 'https://xeriomy.github.io/nuvio-live-tv'
 
 # (display name, legacy tvg-id slug, group-title, stream URL, EPG guide id or None)
 # 2026-12-29: pruned to 29 channels per user request (removed marked channels).
+# 2026-12-29: ALL 29 URLs are pinned to the highest rendition (max pixel area,
+# then max bandwidth) so ExoPlayer ABR cannot fall back to a lower rung.
+# Durability rule: only token-free / static variant URLs are pinned. Any
+# per-session `sid`, rotating `token`, `exp`, or `sig` was stripped by using
+# the variant path with the master URL's static query params only (or no query
+# where the CDN allows it); all 29 passed 3x probe + delayed re-probe + ffprobe
+# resolution check. Kanal 7 was already pinned to 1080p on 2026-12-27 and is
+# intentionally unchanged. No channel remains on a master URL; if a pinned
+# variant ever dies and no durable static variant exists, restore that
+# channel's master from git history and document it in verification-v2.md.
 CHANNELS = [
     # ---- News (4) ----
+    # Pinned 1080p media playlist (clean static path; master ladder reaches 240p).
     ('Al Jazeera English', 'al-jazeera-english', 'News',
-     'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8',
+     'https://live-hls-apps-aje-fa.getaj.net/AJE/01.m3u8',
      'AlJazeera.qa@English'),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT World', 'trt-world', 'News',
-     'https://tv-trtworld.medya.trt.com.tr/master.m3u8',
+     'https://tv-trtworld.medya.trt.com.tr/master_1440.m3u8',
      None),
+    # Pinned 1080p30 media playlist (clean static path; master ladder reaches 240p).
     ('NBC News NOW', 'nbc-news-now', 'News',
-     'https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master.m3u8',
+     'https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master_5.m3u8',
      'NBCNewsNOW.us@SD'),
+    # Pinned 1080p30 media playlist (clean static path; master ladder reaches 240p).
     ('Sky News', 'sky-news', 'News',
-     'https://d25w9q07b2mtmw.cloudfront.net/live/master.m3u8',
+     'https://d25w9q07b2mtmw.cloudfront.net/live/master_5.m3u8',
      'SkyNews.ie@SD'),
 
     # ---- Türkiye (18) ----
+    # Pinned 1440p50 media playlist (clean static path; master ladder reaches 360p).
     ('TRT 1', 'trt1', 'Türkiye',
-     'https://tv-trt1.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trt1.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT 2', 'trt2', 'Türkiye',
-     'https://tv-trt2.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trt2.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT Haber', 'trt-haber', 'Türkiye',
-     'https://tv-trthaber.medya.trt.com.tr/master.m3u8', 'TRTHaber.tr@SD'),
+     'https://tv-trthaber.medya.trt.com.tr/master_1440.m3u8', 'TRTHaber.tr@SD'),
+    # Pinned 1440p media playlist. Variant carried session sid/app/ce=2; stripped
+    # to the master's static app=web&platform=trtspor query (durable, no sid).
     ('TRT Spor', 'trt-spor', 'Türkiye',
-     'https://trt.daioncdn.net/trtspor/master.m3u8?app=web&platform=trtspor', None),
+     'https://trt.daioncdn.net/trtspor/master_1440p.m3u8?app=web&platform=trtspor', None),
+    # Pinned 1440p media playlist. Same static-form rule as TRT Spor (no sid).
     ('TRT Spor Yıldız', 'trt-spor-yildiz', 'Türkiye',
-     'https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor', None),
+     'https://trt.daioncdn.net/trtspor-yildiz/master_1440p.m3u8?app=web&platform=trtspor', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT Belgesel', 'trt-belgesel', 'Türkiye',
-     'https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trtbelgesel.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT Çocuk', 'trt-cocuk', 'Türkiye',
-     'https://tv-trtcocuk.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trtcocuk.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT Müzik', 'trt-muzik', 'Türkiye',
-     'https://tv-trtmuzik.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trtmuzik.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT Avaz', 'trt-avaz', 'Türkiye',
-     'https://tv-trtavaz.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trtavaz.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT Arabi', 'trt-arabi', 'Türkiye',
-     'https://tv-trtarabi.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trtarabi.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1440p media playlist (clean static path; master ladder reaches 360p).
     ('TRT Kurdî', 'trt-kurdi', 'Türkiye',
-     'https://tv-trtkurdi.medya.trt.com.tr/master.m3u8', None),
+     'https://tv-trtkurdi.medya.trt.com.tr/master_1440.m3u8', None),
+    # Pinned 1080p media playlist. Master carries a token, but the variant path
+    # with static ?ce=3 works token-free (no rotating token in the playlist).
     ('NTV', 'ntv', 'Türkiye',
-     'https://dogus.daioncdn.net/ntv/ntv.m3u8?ce=3&token=e8c0dec16bf84c8cc187224d13811c0e705fd2c58b25d7ee', None),
+     'https://dogus.daioncdn.net/ntv/ntv_1080p.m3u8?ce=3', None),
+    # Pinned 1080p media playlist. Variant's session sid stripped; master's
+    # static app id + ce=3 kept (durable, no sid).
     ('Habertürk', 'haberturk', 'Türkiye',
-     'https://ciner.daioncdn.net/haberturktv/haberturktv.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3', None),
+     'https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3', None),
+    # Pinned 1080p media playlist. Variant's session sid and alternate app UUID
+    # stripped; the master's static app=kanald_web&ce=3 works (durable, no sid).
     ('Kanal D', 'kanal-d', 'Türkiye',
-     'https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3', None),
+     'https://demiroren.daioncdn.net/kanald/kanald_1080p.m3u8?app=kanald_web&ce=3', None),
+    # Pinned 1080p on 2026-12-27 (existing fix; left unchanged). Variant's sid
+    # was already removed and app/ce are static; master ladder reaches 360p.
     ('Kanal 7', 'kanal-7', 'Türkiye',
      'https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3', None),
+    # Pinned 1080p media playlist. Variant's session sid stripped; master's
+    # static app id + ce=3 kept (durable, no sid).
     ('TV8', 'tv8', 'Türkiye',
-     'https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3', None),
+     'https://tv8.daioncdn.net/tv8/tv8_1080p.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3', None),
+    # Pinned 720p (official ceiling; master ladder has no 1080p variant).
+    # Variant's session sid stripped; master's static ce=3&app kept.
     ('Star TV', 'star-tv', 'Türkiye',
-     'https://dogus.daioncdn.net/startv/startv.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9', None),
-    # Official live page https://www.showtv.com.tr/canli-yayin re-fetched 2026-12-24:
-    # still embeds this exact URL (stale-looking e/st pair is ignored by the CDN).
+     'https://dogus.daioncdn.net/startv/startv_720p.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9', None),
+    # Official live page https://www.showtv.com.tr/canli-yayin has a master with
+    # stale-looking st/e/tv params. Pinned 1080p variant strips session sid and
+    # those stale params; static app + ce=3 works (durable, no expiry/signature).
     ('Show TV', 'show-tv', 'Türkiye',
-     'https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&st=RBzhSuGauna0OGld-DJUVA&e=1664766175&tv=1', None),
+     'https://ciner.daioncdn.net/showtv/showtv_1080p.m3u8?app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&ce=3', None),
 
     # ---- Documentaries (1) ----
+    # Pinned 1080p media playlist (clean static path; master ladder reaches 240p).
     ('Al Jazeera Documentary', 'al-jazeera-documentary', 'Documentaries',
-     'https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8', None),
+     'https://live-hls-apps-ajd-fa.getaj.net/AJD/01.m3u8', None),
 
     # ---- Science & Nature (3) ----
+    # Pinned 1080p media playlist (clean static path; master ladder reaches 360p).
     ('WildEarth', 'wildearth', 'Science & Nature',
-     'https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8', 'WildEarth.za@SD'),
+     'https://dqga3jatxofgx.cloudfront.net/WildEarth1080.m3u8', 'WildEarth.za@SD'),
+    # Pinned 1080p media playlist (clean static path; master ladder reaches 240p).
     ('InWonder', 'inwonder', 'Science & Nature',
-     'https://amg00861-amg00861c9-stirr-us-8243.playouts.now.amagi.tv/playlist.m3u8',
+     'https://amg00861-amg00861c9-stirr-us-8243.playouts.now.amagi.tv/1080p-en/index.m3u8',
      'InWonder.nl@SD'),
+    # Pinned 720p (official ceiling; master ladder has only 720p/480p/360p).
     ('Wonder', 'wonder', 'Science & Nature',
-     'https://wonder-samsung-uk.amagi.tv/playlist.m3u8', 'Wonder.uk@SD'),
+     'https://wonder-samsung-uk.amagi.tv/720p-vtt/index.m3u8', 'Wonder.uk@SD'),
 
     # ---- Sports & Outdoors (1) ----
+    # Pinned 1080p media playlist (clean static path; master ladder reaches 216p).
     ('Red Bull TV', 'red-bull-tv', 'Sports & Outdoors',
-     'https://d1hlbgn3fph0cz.cloudfront.net/playlist.m3u8', 'RedBullTV.at@US'),
+     'https://d1hlbgn3fph0cz.cloudfront.net/playlist_1920x1080.m3u8', 'RedBullTV.at@US'),
 
     # ---- Kids & Family (2) ----
+    # Pinned 1080p media playlist (clean static path; master ladder reaches 360p).
     ('KiKA', 'kika', 'Kids & Family',
-     'https://kika-live.ard-mcdn.de/kika/live/hls/de/master.m3u8', 'KiKA.de@SD'),
+     'https://kikahls.akamaized.net/hls/live/2022690/livetvkika_ww/master-1080p-5000.m3u8', 'KiKA.de@SD'),
+    # Pinned 1080p media playlist (clean static path; master ladder reaches 288p).
     ('4 Fun Kids', '4-fun-kids', 'Kids & Family',
-     'https://stream.4fun.tv:8889/hls/4fk.m3u8', None),
+     'https://stream.4fun.tv:8889/hd/kids_hd_high.m3u8', None),
 ]
-
 
 def load_logos(path):
     if not os.path.exists(path):

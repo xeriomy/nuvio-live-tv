@@ -1,5 +1,66 @@
 # Verification v2 — nuvio-live.m3u8
 
+## Quality pinning — all 29 channels (2026-12-29)
+
+User request: **"لازم نثبت الجودة بكل القنوات لاعلى شيء"** (pin/lock every channel to the highest possible quality so Nuvio/ExoPlayer ABR cannot pick a lower rendition, as done earlier for Kanal 7).
+
+### Result
+
+- **29/29 channels pinned to a single-rendition media playlist; 0 kept on master.** Kanal 7 was already pinned on 2026-12-27 and is unchanged; the other **28** channels were converted from master to their highest rendition.
+- Resolutions: **2560×1440 ×12** (TRT World + all 11 other TRT channels), **1920×1080 ×15**, **1280×720 ×2** (Star TV, Wonder — official 720p ceilings). No channel was left on master because every channel had a durable static/token-free variant form.
+- Low-bitrate official feeds kept at their official bitrate: **Kanal 7, NTV, Habertürk, Kanal D, TV8, Show TV** are 1080p @ **2.20 Mbps** (variant BANDWIDTH; 2.00 Mbps average); **Star TV** is 720p @ **1.05 Mbps** (official ladder has no 1080p rung). Star TV and Wonder are 720p-max official.
+
+### How the rendition was chosen and tested
+
+- Fetched all 29 current URLs (`2026-12-28T22:21Z–22:22Z` UTC, 2026-12-29 Europe/Istanbul) and saved raw playlists + parsed inventories in `/data/data/com.termux/files/usr/tmp/opencode/pin-quality/`. 28 were masters; Kanal 7 was already a media playlist.
+- Selection rule: **max pixel area first, then max bandwidth**. In all 28 ladders the highest-resolution rung was also the highest-bandwidth rung (no lower-res/higher-bitrate conflict).
+- **Durability rule:** a variant was pinned only after removing every per-session or expiring-looking parameter (`sid`, NTV `token`, Show TV stale `st`/`e`/`tv`, per-session app UUIDs where the master's static app works). Of the 28 newly pinned channels, 20 use clean static variant paths with no query at all and 8 (TRT Spor, TRT Spor Yıldız, NTV, Habertürk, Kanal D, TV8, Star TV, Show TV) use the variant path plus only the master's static query params; Kanal 7 (already pinned) uses static `app`+`ce=3`. No token was invented or hijacked, and no session `sid` is shipped. Kanal 7's static `app`+`ce=3` form is untouched.
+- Each chosen URL was fetched as a **media playlist** (not a master), 3× with `probe_stream`: **29/29 all-OK** (HTTP 200, 3/3 segments every try, no `#EXT-X-KEY`/DRM, `is_master=false` all tries). A delayed re-probe **~2.5–3.5 min later** (`22:27:15Z–22:28:49Z`) also passed **29/29 × 3 tries** — the static forms show no sign of session/expiry rotation.
+- `ffprobe` on every final URL measured width/height/fps matching the selected top variant exactly (table below); all are H.264. Raw results: `inventory.json`/`inventory.txt`, `query-candidates.json`, `chosen.json`, `chosen-probe-initial.json`, `chosen-probe-delayed.json`.
+
+### Per-channel table (29/29)
+
+| Channel | Pinned URL/rendition or kept-master reason | Shipped URL | Measured quality (ffprobe) · source BANDWIDTH |
+|---|---|---|---|
+| Al Jazeera English | Pinned 1080p; clean static path, no query/token | `https://live-hls-apps-aje-fa.getaj.net/AJE/01.m3u8` | 1920×1080 @ 25 fps, h264 · 6.13 Mbps (avg 4.79 Mbps) |
+| TRT World | Pinned 1440p; clean static path, no query/token | `https://tv-trtworld.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| NBC News NOW | Pinned 1080p30; clean static path, no query/token | `https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master_5.m3u8` | 1920×1080 @ 30 fps, h264 · 5.25 Mbps (avg 5.06 Mbps) |
+| Sky News | Pinned 1080p30; clean static path, no query/token | `https://d25w9q07b2mtmw.cloudfront.net/live/master_5.m3u8` | 1920×1080 @ 30 fps, h264 · 5.25 Mbps (avg 5.06 Mbps) |
+| TRT 1 | Pinned 1440p50; clean static path, no query/token | `https://tv-trt1.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 50 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| TRT 2 | Pinned 1440p; clean static path, no query/token | `https://tv-trt2.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| TRT Haber | Pinned 1440p; clean static path, no query/token | `https://tv-trthaber.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| TRT Spor | Pinned 1440p; variant sid/app UUID/ce=2 stripped; master static `app=web&platform=trtspor` | `https://trt.daioncdn.net/trtspor/master_1440p.m3u8?app=web&platform=trtspor` | 2560×1440 @ 25 fps, h264 · 10.49 Mbps (avg 10.49 Mbps) |
+| TRT Spor Yıldız | Pinned 1440p; same static rule as TRT Spor (no sid) | `https://trt.daioncdn.net/trtspor-yildiz/master_1440p.m3u8?app=web&platform=trtspor` | 2560×1440 @ 25 fps, h264 · 10.49 Mbps (avg 10.49 Mbps) |
+| TRT Belgesel | Pinned 1440p; clean static path, no query/token | `https://tv-trtbelgesel.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| TRT Çocuk | Pinned 1440p; clean static path, no query/token | `https://tv-trtcocuk.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 9.26 Mbps (avg 8.91 Mbps) |
+| TRT Müzik | Pinned 1440p; clean static path, no query/token | `https://tv-trtmuzik.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| TRT Avaz | Pinned 1440p; clean static path, no query/token | `https://tv-trtavaz.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| TRT Arabi | Pinned 1440p; clean static path, no query/token | `https://tv-trtarabi.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| TRT Kurdî | Pinned 1440p; clean static path, no query/token | `https://tv-trtkurdi.medya.trt.com.tr/master_1440.m3u8` | 2560×1440 @ 25 fps, h264 · 11.55 Mbps (avg 11.11 Mbps) |
+| NTV | Pinned 1080p; master token dropped; token-free static `?ce=3` works | `https://dogus.daioncdn.net/ntv/ntv_1080p.m3u8?ce=3` | 1920×1080 @ 25 fps, h264 · 2.20 Mbps (avg 2.00 Mbps) |
+| Habertürk | Pinned 1080p; session `sid` stripped; master static `app`+`ce=3` | `https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3` | 1920×1080 @ 25 fps, h264 · 2.20 Mbps (avg 2.00 Mbps) |
+| Kanal D | Pinned 1080p; session `sid` + variant alternate app UUID stripped; master static `app=kanald_web&ce=3` | `https://demiroren.daioncdn.net/kanald/kanald_1080p.m3u8?app=kanald_web&ce=3` | 1920×1080 @ 25 fps, h264 · 2.20 Mbps (avg 2.00 Mbps) |
+| Kanal 7 | Pinned 1080p (existing 2026-12-27 fix, unchanged); static `app`+`ce=3` | `https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3` | 1920×1080 @ 25 fps, h264 · 2.20 Mbps (existing 1080p feed; media playlist has no BANDWIDTH tag) |
+| TV8 | Pinned 1080p; session `sid` stripped; master static `app`+`ce=3` | `https://tv8.daioncdn.net/tv8/tv8_1080p.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3` | 1920×1080 @ 25 fps, h264 · 2.20 Mbps (avg 2.00 Mbps) |
+| Star TV | Pinned 720p — official ceiling (no 1080p rung); session `sid` stripped | `https://dogus.daioncdn.net/startv/startv_720p.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9` | 1280×720 @ 25 fps, h264 · 1.05 Mbps (avg 0.95 Mbps) |
+| Show TV | Pinned 1080p; session `sid` + stale `st`/`e`/`tv` stripped; static `app`+`ce=3` works | `https://ciner.daioncdn.net/showtv/showtv_1080p.m3u8?app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&ce=3` | 1920×1080 @ 25 fps, h264 · 2.20 Mbps (avg 2.00 Mbps) |
+| Al Jazeera Documentary | Pinned 1080p; clean static path, no query/token | `https://live-hls-apps-ajd-fa.getaj.net/AJD/01.m3u8` | 1920×1080 @ 25 fps, h264 · 6.13 Mbps (avg 4.79 Mbps) |
+| WildEarth | Pinned 1080p; clean static path, no query/token | `https://dqga3jatxofgx.cloudfront.net/WildEarth1080.m3u8` | 1920×1080 @ 29.97 fps, h264 · 4.72 Mbps (avg 4.54 Mbps) |
+| InWonder | Pinned 1080p; clean static path, no query/token | `https://amg00861-amg00861c9-stirr-us-8243.playouts.now.amagi.tv/1080p-en/index.m3u8` | 1920×1080 @ 25 fps, h264 · 6.33 Mbps (avg 4.87 Mbps) |
+| Wonder | Pinned 720p — official ceiling (ladder is only 720p/480p/360p) | `https://wonder-samsung-uk.amagi.tv/720p-vtt/index.m3u8` | 1280×720 @ 25 fps, h264 · 3.33 Mbps (avg 2.56 Mbps) |
+| Red Bull TV | Pinned 1080p; clean static path, no query/token | `https://d1hlbgn3fph0cz.cloudfront.net/playlist_1920x1080.m3u8` | 1920×1080 @ 29.97 fps, h264 · 6.74 Mbps (avg 6.49 Mbps) |
+| KiKA | Pinned 1080p; clean static path, no query/token | `https://kikahls.akamaized.net/hls/live/2022690/livetvkika_ww/master-1080p-5000.m3u8` | 1920×1080 @ 25 fps, h264 · 6.12 Mbps (avg 5.64 Mbps) |
+| 4 Fun Kids | Pinned 1080p; clean static path, no query/token | `https://stream.4fun.tv:8889/hd/kids_hd_high.m3u8` | 1920×1080 @ 25 fps, h264 · 3.60 Mbps (avg 2.40 Mbps) |
+
+### Final live probe and tests
+
+- **Full playlist probe:** `python3 tools/verify_playlist.py nuvio-live.m3u8 --json pin-probe.json` at `2026-12-28T22:28:58Z–22:29:53Z` → **GRAMMAR: OK, 29/29 channels OK, exit code 0**, every channel HTTP 200 and 3/3 segments, no DRM. All 29 are media playlists, so the verifier prints `media` for resolution/bitrate; actual resolution/fps was measured with ffprobe above. Log: `pin-probe.log`. Two slow-but-successful fetches observed (Star TV in the final run; Habertürk/Show TV in the delayed probe) with no failed segment.
+- **Guide unaffected:** `python3 tools/verify_playlist.py --offline --guide guide.xml.gz nuvio-live.m3u8` → **GRAMMAR: OK, GUIDE: OK** (27 channels, 1,574 programmes, 30,285 bytes gz / 263,760 bytes xml; guide md5 unchanged `2f4d08b4ccbf551cd28f3c2aa377b362`). tvg-ids, names, groups, order and logos unchanged.
+- **Playlist md5:** `a0093b5f775d69e142ef486d308b138a` (29 EXTINF).
+- **Tests:** `python3 -m unittest tools.test_verify_playlist tools.test_build_guide tools.test_build_extra_guide` → **57 tests, all pass**. Added `test_pinned_urls_replace_masters_except_documented_exceptions` (asserts every pinned channel's exact URL, no master URLs remain, exception map empty on 2026-12-29) plus verifier tests that `_pick_best_variant` prefers resolution area before bandwidth. `verify_playlist.py` now also selects max area then bandwidth to match the pin rule.
+- **Changed:** `tools/build_playlist.py` (all 29 pinned URLs with per-channel durability comments), `nuvio-live.m3u8`, `tools/test_verify_playlist.py`, `tools/verify_playlist.py`, `README.md`, `verification-v2.md`. `guide.xml.gz` unchanged. `docs/` and `prune-probe.json` untouched.
+
+
 ## User-requested lineup prune (2026-12-29)
 
 The user sent Nuvio Live TV screenshots with red/orange strokes and asked in Arabic: **"احذف كل الي فوقهم خط احمر"** ("delete every channel marked with a red line"). The lead's reading of the five screenshots was verified name-by-name against the actual `nuvio-live.m3u8` blocks and `tools/build_playlist.py` entries before editing; every removed name matched exactly. This was a manual, user-requested removal — no channel was dropped or swapped automatically, and the daily workflow's no-auto-swap/no-auto-delete rules are unchanged.

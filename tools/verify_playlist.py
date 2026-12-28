@@ -12,8 +12,8 @@ parsers (luqman 1.x and AKRusso 0.4.x):
 Guide mode (--guide GUIDE.xml.gz): validates an XMLTV guide subset: parses
 (gzip or plain XML), subset channel ids are a subset of playlist tvg-ids,
 every programme references an existing guide channel, sizes are sane.
-Probe: GET master (or media) playlist, pick best variant by BANDWIDTH then
-RESOLUTION area, fetch its media playlist, GET last 3 segments, scan
+Probe: GET master (or media) playlist, pick best variant by RESOLUTION area
+then BANDWIDTH, fetch its media playlist, GET last 3 segments, scan
 EXT-X-KEY. `#EXT-X-KEY:METHOD=NONE` is not DRM; any other METHOD with a key
 URI is a hard fail.
 """
@@ -248,7 +248,7 @@ def _pick_best_variant(variants):
     def area(v):
         m = re.match(r'(\d+)x(\d+)', v.get('resolution') or '')
         return int(m.group(1)) * int(m.group(2)) if m else 0
-    return max(variants, key=lambda v: (v['bandwidth'] or 0, area(v)))
+    return max(variants, key=lambda v: (area(v), v['bandwidth'] or 0))
 
 
 def _parse_key_line(line):
